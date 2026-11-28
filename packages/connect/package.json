@@ -1,6 +1,6 @@
 {
   "name": "@gullylabs/core-connect",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "MIT-licensed wallet layer for Gully Core: a thin, Gully Core-themed wrapper over RainbowKit + wagmi, plus the Gully Core chain list with probed, redundant public RPC endpoints.",
   "license": "MIT",
   "type": "module",

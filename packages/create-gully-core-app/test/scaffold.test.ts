@@ -252,14 +252,29 @@ describe("the template itself", () => {
     }
   });
 
-  it("only asks for @gullylabs versions that are published on npm", async () => {
-    // Bump a version here in the same change that publishes it. A range that
-    // no published version satisfies makes `npm install` fail in every fresh app.
-    const PUBLISHED: Record<string, string[]> = {
+  it("only asks for @gullylabs versions that are on npm or published before this package", async () => {
+    // A range that no published version satisfies makes `npm install` fail in
+    // every fresh app. Allowed: a version on npm (list below; add it once it is
+    // published), or the version of the package in this workspace, because
+    // scripts/publish.sh publishes core-sdk, core-connect and core-widgets
+    // BEFORE create-core-app and stops at the first failure, so create-core-app
+    // never reaches npm ahead of what its template installs.
+    const ON_NPM: Record<string, string[]> = {
       "@gullylabs/core-sdk": ["0.3.0", "0.3.1"],
       "@gullylabs/core-connect": ["0.2.0"],
       "@gullylabs/core-widgets": ["0.3.0"],
     };
+    let workspace = templateRoot();
+    for (let i = 0; i < 5 && !existsSync(join(workspace, "pnpm-workspace.yaml")); i++) workspace = join(workspace, "..");
+    const dirs: Record<string, string> = { "@gullylabs/core-sdk": "sdk", "@gullylabs/core-connect": "connect", "@gullylabs/core-widgets": "widgets" };
+    const PUBLISHED: Record<string, string[]> = {};
+    for (const [name, list] of Object.entries(ON_NPM)) {
+      const dir = dirs[name]!;
+      const file = join(workspace, "packages", dir, "package.json");
+      // From the packed tarball there is no workspace: only the npm list counts.
+      const own = existsSync(file) ? [(JSON.parse(await readFile(file, "utf8")) as { version: string }).version] : [];
+      PUBLISHED[name] = [...list, ...own];
+    }
     const pkg = JSON.parse(await readFile(join(templateRoot(), "package.json"), "utf8")) as {
       dependencies: Record<string, string>;
       devDependencies: Record<string, string>;

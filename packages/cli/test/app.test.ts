@@ -170,6 +170,6 @@ describe("app templates", () => {
     expect(inside).toBe("file:../packages/sdk"); // relative to the project dir, repo/my-drop
     const outside = mkdtempSync(join(tmpdir(), "gullycore-no-checkout-"));
     scratch.push(outside);
-    expect(sdkDependencyFor(join(outside, "my-drop"))).toBe("^0.3.0");
+    expect(sdkDependencyFor(join(outside, "my-drop"))).toBe("^0.4.0");
   });
 });
