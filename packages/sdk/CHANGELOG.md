@@ -3,7 +3,10 @@
 MIT. Source: <https://github.com/gully-labs/gully-core-sdk>. 0.3.0 is the first release on npm; earlier
 versions were never published.
 
-## Unreleased (proposed 0.3.2, not on npm)
+## 0.4.0 (2026-11-28)
+
+A minor release: a new subpath and new helpers, nothing removed or renamed.
+
 
 - **`@gullylabs/core-sdk/solana`: Gully Core on Solana devnet.** The Solana address book (`GULLYCORE_SOLANA_DEPLOYMENTS`,
   `getDeployment("devnet")`, `requireDeployment`, explorer links; a byte copy of the gully-ops record in
@@ -13,8 +16,18 @@ versions were never published.
   `GullyCoreSolanaRouterClient.quote({ tokenIn, tokenOut, amountIn })` (same names as the EVM SDK). Reads only:
   nothing signs or sends. There is no Solana mainnet entry.
 - `scripts/sync-check.mjs` also compares the Solana record with the manifest's `solana` block.
+- **Airdrops (`drop/`)**: `AIRDROP_MAX_RECIPIENTS` (500 per drop), `parseAirdropCsv` (one CSV parser for the CLI and the
+  apps), `checkAirdropList`, `buildAirdrop` (Merkle root, proofs and totals in one call) and `holdersFromIndexer`
+  (indexer holder rows to a recipient list).
+- **Creator vesting helpers (`launchpad`, kit v2)** for `GullyCoreCreatorVesting`: the contract's constants (allocation
+  cap 500 bps = 5 %, 30-day cliff, 180 days linear), `withCreatorAllocation`, `creatorVestingSchedule`,
+  `buildCreatorVestingParams`, `encodeLaunchVested` / `encodeLaunchVestedAndBuy`, `isCreatorVestingLock` and the ABI
+  fragment. **The contract is not deployed yet, so it has no address in the address book**: pass the address yourself
+  once it is live.
+- The address book is unchanged from 0.3.1 except where the Gully Core records changed; a stack check
+  (`.stack/`) keeps `records/` equal to the Gully Core records in the Gully stack registry.
 
-## 0.3.1 (unreleased)
+## 0.3.1 (2026-11-12)
 
 - Package metadata only: the published 0.3.0 `package.json` scripts named `scripts/write-cjs-marker.mjs`,
   which is not in the tarball; `build` and `build:ci` now write the CommonJS marker inline. No API change.

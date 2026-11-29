@@ -1,6 +1,13 @@
 # Changelog — `@gullylabs/create-core-app`
 
-## 0.3.1 (unreleased)
+## 0.4.0 (2026-11-28)
+
+- The template installs `@gullylabs/core-sdk` ^0.4.0, `@gullylabs/core-widgets` ^0.4.0 (adds the `<gully-buys>` buy
+  alert widget) and `@gullylabs/core-connect` ^0.2.1. All three are published in the same batch, before this package.
+- The "published versions only" test accepts the version this workspace publishes first, so the template can move
+  to a new minor in the same release.
+
+## 0.3.1 (2026-11-12)
 
 - The scaffolded app installs from npm: `@gullylabs/core-connect` 0.2.0 and `@gullylabs/core-widgets` 0.3.0, which
   the template depends on, are published in the same batch (0.3.0's `npm install` failed with 404 on both).

@@ -672,9 +672,9 @@ The `SwapWidget` is the swap box on <https://gullychain.xyz/core>, which trades 
 - [`@gullylabs/create-core-app`](../create-gully-core-app/README.md) — the Gully Core app template: a DEX, a Launchpad or both, on the shared core
 - [`@gullylabs/create-core-hook`](../create-gully-core-hook/README.md) — the hook starter: from a checkout, `node packages/create-gully-core-hook/bin/create-hook.js my-gullycore --template dynamic-fee` (`npx @gullylabs/create-core-hook` once it is on npm)
 
-None of these packages is on npm yet (planned once Gully Core is live on all its chains); the links above point at each package's README in this repository, and every command runs from a checkout after `pnpm install` and the package's `build`.
+`@gullylabs/core-sdk`, `core-connect`, `core-widgets`, `core-cli` and `create-core-app` are on npm (`npm view @gullylabs/<name> version`). `@gullylabs/create-core-hook` is not published yet and runs from a checkout.
 
-Website: [gullychain.xyz](https://gullychain.xyz/core)
+Website: [gullycore.xyz](https://gullycore.xyz) · Docs: [docs.gullycore.xyz](https://docs.gullycore.xyz)
 
 
 ## Licence

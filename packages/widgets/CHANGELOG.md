@@ -1,6 +1,6 @@
 # Changelog — `@gullylabs/core-widgets`
 
-## 0.4.0 — 2026-11-12
+## 0.4.0 (2026-11-28, on npm with core-sdk 0.4.0; prepared 2026-11-12)
 
 Buy alerts for any website, no Telegram group needed.
 

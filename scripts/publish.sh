@@ -88,7 +88,14 @@ publish_one() {
   if [ "$DRY" = 1 ]; then
     npm publish "$tgz" --access public --dry-run
   else
-    npm publish "$tgz" --access public "${PROV[@]}"
+    local otp=""
+    if [ -z "${NPM_TOKEN:-}" ] && [ "$YES" = 0 ]; then
+      # npm 2FA: the one-time code is read here, per package (a code lasts ~30 s), and passed as --otp.
+      # It is typed in this terminal and never written anywhere. Enter alone = npm's browser approval.
+      read -r -p "authenticator code for $name@$version (6 digits; Enter = browser approval): " otp
+      case "$otp" in ''|[0-9][0-9][0-9][0-9][0-9][0-9]) ;; *) echo "not a 6-digit code: stopped" >&2; exit 1 ;; esac
+    fi
+    npm publish "$tgz" --access public "${PROV[@]}" ${otp:+--otp="$otp"}
     for i in 1 2 3 4 5 6; do
       if npm view "$name@$version" version >/dev/null 2>&1; then echo "on npm: $name@$version"; return 0; fi
       sleep 10
@@ -110,5 +117,5 @@ publish_one cli
 
 say "done"
 if [ "$DRY" = 0 ]; then
-  echo "tag this commit: git tag -a v$(node -p "require('./packages/sdk/package.json').version") -m release && git push origin --tags"
+  echo "tag this commit: git tag -a v$(node -p "require('./packages/sdk/package.json').version") -m release && git push origin v$(node -p "require('./packages/sdk/package.json').version")"
 fi

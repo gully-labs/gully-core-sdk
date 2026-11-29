@@ -110,7 +110,7 @@ pnpm smoke        # pack every package, install the tarballs in a fresh project,
 
 These packages are developed inside Gully Labs' Gully Core monorepo, where the Gully Core apps consume them as
 workspace packages, and are mirrored here by a sync step on every release. This repository is the public source
-of every published version: each npm release is tagged here (`core-sdk-v0.3.0`, ...) and built from this tree.
+of every published version: each npm release is tagged here (`v0.3.1`, `v0.4.0`, ...) and built from this tree.
 Issues and pull requests are welcome here; an accepted change is applied in the monorepo and mirrored back in the
 next sync, so the two never drift.
 

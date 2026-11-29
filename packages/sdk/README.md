@@ -453,8 +453,8 @@ An address book is a claim, not a proof. Verify with `eth_getCode` before you re
 
 ## Solana (devnet)
 
-Gully Core also runs on Solana, **devnet only** (devnet SOL has no value). `@gullylabs/core-sdk/solana` (in the next
-release) has the address book and a read client with the same names as the EVM side. It reads; it never signs or sends.
+Gully Core also runs on Solana, **devnet only** (devnet SOL has no value). `@gullylabs/core-sdk/solana` (from 0.4.0)
+has the address book and a read client with the same names as the EVM side. It reads; it never signs or sends.
 
 ```ts
 import { requireDeployment, createSolanaRpc, listPools, listLaunches, readChainFeeTerms, GullyCoreSolanaRouterClient } from "@gullylabs/core-sdk/solana";

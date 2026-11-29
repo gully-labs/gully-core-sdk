@@ -1,6 +1,13 @@
 # Changelog — `@gullylabs/core-cli`
 
-## 0.3.1 (unreleased)
+## 0.4.0 (2026-11-28)
+
+- `gullycore airdrop create --days 1` works. The factory checks `expiresAt >= block.timestamp + 1 day` when
+  `createDrop` is mined, so "exactly one day from the block the CLI read" always reverted `InvalidExpiry` after the
+  approval had been sent. The expiry now gets 15 minutes of head room (none at the 1825-day maximum).
+- Built on `@gullylabs/core-sdk` 0.4.0. `gullycore init` / app codegen outside a checkout asks for `^0.4.0`.
+
+## 0.3.1 (2026-11-12)
 
 - `npx @gullylabs/core-cli <command>` works: a `core-cli` bin (same entry as `gullycore`). On 0.3.0 npx stopped
   with "could not determine executable to run" because the package had two bins and neither matched its name.
