@@ -98,6 +98,16 @@ export class ByteReader {
     this.o += 2;
     return x;
   }
+  u32(): number {
+    const x = this.v.getUint32(this.o, true);
+    this.o += 4;
+    return x;
+  }
+  bytes(n: number): Uint8Array {
+    const x = this.b.slice(this.o, this.o + n);
+    this.o += n;
+    return x;
+  }
   u64(): bigint {
     const x = this.v.getBigUint64(this.o, true);
     this.o += 8;

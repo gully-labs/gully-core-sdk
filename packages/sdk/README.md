@@ -455,6 +455,8 @@ An address book is a claim, not a proof. Verify with `eth_getCode` before you re
 
 Gully Core also runs on Solana, **devnet only** (devnet SOL has no value). `@gullylabs/core-sdk/solana` (from 0.4.0)
 has the address book and a read client with the same names as the EVM side. It reads; it never signs or sends.
+From 0.4.1 it also covers the launch types, hosted launchpads, locks, airdrops and splits. Gully's Solana programs
+are **not audited**.
 
 ```ts
 import { requireDeployment, createSolanaRpc, listPools, listLaunches, readChainFeeTerms, GullyCoreSolanaRouterClient } from "@gullylabs/core-sdk/solana";
@@ -465,6 +467,15 @@ const pools = await listPools(rpc, d);                  // Gully CP-Swap pools
 const launches = await listLaunches(rpc, d);            // Gully Launch accounts, newest first
 const terms = await readChainFeeTerms(rpc, d);          // builderFeePips 3000 = 0.30%, as on every EVM chain
 const quote = await new GullyCoreSolanaRouterClient({ url: d.router.url }).quote({ tokenIn: d.wsol, tokenOut: mint, amountIn: 1_000_000n });
+
+// 0.4.1: launch types, hosted launchpads, locks, airdrops, splits
+import { SOLANA_LAUNCH_TYPES, solanaLaunchTypeName, listLaunchpads, readKitSettings, listLocks, listDistributors, listSplits } from "@gullylabs/core-sdk/solana";
+launches.map((l) => solanaLaunchTypeName(l.launchType)); // "FairLaunch", "Stealth", ...
+const caps = await readKitSettings(rpc, d);              // what a hosted launchpad may take, set by the Squads
+const pads = await listLaunchpads(rpc, d);               // Gully takes 0.30% there and nothing else
+const locks = await listLocks(rpc, d, { mint });         // token and LP locks
+const drops = await listDistributors(rpc, d, { mint });  // Merkle airdrops
+const splits = await listSplits(rpc, d);                 // fixed-share splits
 ```
 
 ## The differentiator: permissions live in the pool key, not the address

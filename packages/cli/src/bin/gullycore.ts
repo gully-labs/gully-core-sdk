@@ -15,6 +15,7 @@ import { runLiquidity } from "../commands/liquidity.js";
 import { runNew } from "../commands/new.js";
 import { runPool } from "../commands/pool.js";
 import { runSite } from "../commands/site.js";
+import { runSolana } from "../commands/solana.js";
 import { runSwap } from "../commands/swap.js";
 import { runLock, runMultisend, runSplit } from "../commands/utilities.js";
 import { runVault } from "../commands/vault.js";
@@ -36,6 +37,7 @@ const COMMANDS = [
   ["fees", "what Gully charges, read from the chain: the flat 0.30% for outside builders"],
   ["tokens", "the tokens on a chain, one token, a balance"],
   ["chain", "where Gully Core runs, and one chain's live status"],
+  ["solana", "Gully Core on Solana devnet, read only: programs, launch types, launchpads, locks, airdrops, splits"],
   ["config", "settings: default network, slippage, keystore path, RPCs"],
   ["doctor", "check RPC health, the contract clock, the address book and your wallet"],
   ["site", "create or edit a hosted Launchpad or DEX site"],
@@ -140,6 +142,8 @@ async function main(): Promise<number> {
     case "chain":
     case "chains":
       return runChain(rest);
+    case "solana":
+      return runSolana(rest);
     case "config":
       return runConfig(rest);
     case "doctor":

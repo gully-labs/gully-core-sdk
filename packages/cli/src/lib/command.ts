@@ -21,6 +21,8 @@ export interface CommandSpec {
   /** The command's positional is a 32-byte id (a pool id), so a key-shaped positional is expected. */
   readonly bytes32Positional?: boolean;
   readonly examples?: readonly string[];
+  /** Printed instead of the usual brand line (a command whose stack the usual line does not describe). */
+  readonly brandLine?: string;
 }
 
 /** The output of the command running now, so the top-level handler can emit a JSON failure. */
@@ -78,7 +80,7 @@ export function parseCommand(argv: readonly string[], spec: CommandSpec): Parsed
   }
   const named = chainFlag ?? networkFlag;
   current.chainNamed = named !== undefined;
-  if (!json) out.line(ui.muted(BRAND_LINE));
+  if (!json) out.line(ui.muted(spec.brandLine ?? BRAND_LINE));
   return {
     args,
     out,

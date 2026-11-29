@@ -8,7 +8,10 @@
  * 429's Retry-After. Pass your own RPC URL (e.g. a Gully RPC or dRPC endpoint) for real traffic.
  */
 import { base64Decode, type SolanaAddress } from "./codec.js";
-import { ACCOUNT_SIZES, decodeFeeSettings, decodeLaunch, decodePoolState, type SolanaFeeSettings, type SolanaLaunch, type SolanaPoolState } from "./accounts.js";
+import {
+  ACCOUNT_SIZES, decodeClaimBitmap, decodeDistributor, decodeFeeSettings, decodeKitSettings, decodeLaunch, decodeLaunchpad, decodeLock, decodePoolState, decodeSplit,
+  type SolanaDistributor, type SolanaFeeSettings, type SolanaKitSettings, type SolanaLaunch, type SolanaLaunchpad, type SolanaLock, type SolanaPoolState, type SolanaSplit,
+} from "./accounts.js";
 import type { GullyCoreSolanaDeployment } from "./deployments.js";
 
 type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; headers: { get(name: string): string | null }; json(): Promise<unknown> }>;
@@ -132,6 +135,76 @@ export async function listLaunches(rpc: SolanaRpc, d: GullyCoreSolanaDeployment)
     try { out.push({ address: r.pubkey, ...decodeLaunch(base64Decode(r.account.data[0])) }); } catch { /* not a Launch */ }
   }
   return out.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+type Row<T> = T & { address: SolanaAddress };
+
+async function listByKind<T>(rpc: SolanaRpc, program: SolanaAddress, size: number, decode: (d: Uint8Array) => T): Promise<Array<Row<T>>> {
+  const rows = await rpc.call<Array<{ pubkey: string; account: AccountInfo }>>("getProgramAccounts", [program, { encoding: "base64", commitment: "confirmed", filters: [{ dataSize: size }] }]);
+  const out: Array<Row<T>> = [];
+  for (const r of rows) {
+    try { out.push({ address: r.pubkey, ...decode(base64Decode(r.account.data[0])) }); } catch { /* another account of the same size */ }
+  }
+  return out;
+}
+
+/** The Squads-owned caps for hosted launchpads, or null before the kit settings account exists. */
+export async function readKitSettings(rpc: SolanaRpc, d: GullyCoreSolanaDeployment): Promise<SolanaKitSettings | null> {
+  const data = await accountData(rpc, d.kitSettings, d.programs.launch);
+  return data ? decodeKitSettings(data) : null;
+}
+
+/** One hosted launchpad (its account address), or null. */
+export async function readLaunchpad(rpc: SolanaRpc, d: GullyCoreSolanaDeployment, launchpad: SolanaAddress): Promise<Row<SolanaLaunchpad> | null> {
+  const data = await accountData(rpc, launchpad, d.programs.launch);
+  return data ? { address: launchpad, ...decodeLaunchpad(data) } : null;
+}
+
+/** Every hosted launchpad, newest first. */
+export async function listLaunchpads(rpc: SolanaRpc, d: GullyCoreSolanaDeployment): Promise<Array<Row<SolanaLaunchpad>>> {
+  return (await listByKind(rpc, d.programs.launch, ACCOUNT_SIZES.Launchpad, decodeLaunchpad)).sort((a, b) => b.createdAt - a.createdAt);
+}
+
+/** One lock (its account address), or null. */
+export async function readLock(rpc: SolanaRpc, d: GullyCoreSolanaDeployment, lock: SolanaAddress): Promise<Row<SolanaLock> | null> {
+  const data = await accountData(rpc, lock, d.programs.lock);
+  return data ? { address: lock, ...decodeLock(data) } : null;
+}
+
+/** Every lock, newest first; pass `mint` to keep one token's (or LP mint's) locks. */
+export async function listLocks(rpc: SolanaRpc, d: GullyCoreSolanaDeployment, o: { mint?: SolanaAddress } = {}): Promise<Array<Row<SolanaLock>>> {
+  const all = await listByKind(rpc, d.programs.lock, ACCOUNT_SIZES.Lock, decodeLock);
+  return all.filter((l) => !o.mint || l.mint === o.mint).sort((a, b) => b.createdAt - a.createdAt);
+}
+
+/** One airdrop distributor (its account address), or null. */
+export async function readDistributor(rpc: SolanaRpc, d: GullyCoreSolanaDeployment, distributor: SolanaAddress): Promise<Row<SolanaDistributor> | null> {
+  const data = await accountData(rpc, distributor, d.programs.airdrop);
+  return data ? { address: distributor, ...decodeDistributor(data) } : null;
+}
+
+/** Every airdrop distributor, newest first; pass `mint` to keep one token's. */
+export async function listDistributors(rpc: SolanaRpc, d: GullyCoreSolanaDeployment, o: { mint?: SolanaAddress } = {}): Promise<Array<Row<SolanaDistributor>>> {
+  const all = await listByKind(rpc, d.programs.airdrop, ACCOUNT_SIZES.Distributor, decodeDistributor);
+  return all.filter((x) => !o.mint || x.mint === o.mint).sort((a, b) => b.createdAt - a.createdAt);
+}
+
+/** Whether leaf `index` of an airdrop was claimed. `claims` is the distributor's claim bitmap account. */
+export async function readAirdropClaimed(rpc: SolanaRpc, d: GullyCoreSolanaDeployment, claims: SolanaAddress, index: number): Promise<boolean> {
+  const data = await accountData(rpc, claims, d.programs.airdrop);
+  if (!data) throw new Error(`claim bitmap ${claims} not found`);
+  return decodeClaimBitmap(data).isClaimed(index);
+}
+
+/** One split (its account address), or null. */
+export async function readSplit(rpc: SolanaRpc, d: GullyCoreSolanaDeployment, split: SolanaAddress): Promise<Row<SolanaSplit> | null> {
+  const data = await accountData(rpc, split, d.programs.split);
+  return data ? { address: split, ...decodeSplit(data) } : null;
+}
+
+/** Every split, newest first. */
+export async function listSplits(rpc: SolanaRpc, d: GullyCoreSolanaDeployment): Promise<Array<Row<SolanaSplit>>> {
+  return (await listByKind(rpc, d.programs.split, ACCOUNT_SIZES.Split, decodeSplit)).sort((a, b) => b.createdAt - a.createdAt);
 }
 
 /** The fee settings account (Gully Core's fee controller on Solana). */

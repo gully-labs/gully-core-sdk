@@ -19,7 +19,8 @@ export interface GullyCoreSolanaDeployment {
   readonly rpc: string;
   readonly explorer: string;
   readonly explorerQuery: string;
-  readonly programs: { readonly cpSwap: SolanaAddress; readonly launch: SolanaAddress };
+  /** Gully's Solana programs. lock, airdrop and split (and the launch types in `launch`) are new and NOT audited. */
+  readonly programs: { readonly cpSwap: SolanaAddress; readonly launch: SolanaAddress; readonly lock: SolanaAddress; readonly airdrop: SolanaAddress; readonly split: SolanaAddress };
   readonly governance: {
     readonly kind: "squads";
     readonly multisig: SolanaAddress;
@@ -29,6 +30,8 @@ export interface GullyCoreSolanaDeployment {
     readonly vaults: { readonly admin: SolanaAddress; readonly treasury: SolanaAddress };
   };
   readonly feeSettings: SolanaAddress;
+  /** The kit settings account of Gully Launch: the Squads-owned caps for hosted launchpads. */
+  readonly kitSettings: SolanaAddress;
   readonly configs: { readonly builder: SolanaAddress; readonly kre8: SolanaAddress };
   readonly fees: {
     readonly builderFeeRate: number;
@@ -56,7 +59,13 @@ const DEVNET: GullyCoreSolanaDeployment = {
     rpc: "https://api.devnet.solana.com",
     explorer: "https://explorer.solana.com",
     explorerQuery: "?cluster=devnet",
-    programs: { cpSwap: "JBguvgwdAn4RexixPqBu8y4hfMzRZi3hm5y5oisnyEzR", launch: "7qWhkFQxe58ojmUSUwDh24rFtjmJdscGnp5AUM37SGNa" },
+    programs: {
+      cpSwap: "JBguvgwdAn4RexixPqBu8y4hfMzRZi3hm5y5oisnyEzR",
+      launch: "7qWhkFQxe58ojmUSUwDh24rFtjmJdscGnp5AUM37SGNa",
+      lock: "CtyMoAv9sD1YycnAnqe35ifJfW4QxvNV96BXvczBEJjJ",
+      airdrop: "7XCpJvdyuqa1MKNnMazeSC7Qqw7MgBYsaWKKd7YKMg6Y",
+      split: "G8R846EdtZszS8b3uWgVSpycovnzCWkXGYiTxY8vy3gp",
+    },
     governance: {
       kind: "squads",
       multisig: "95GbCxFc7wEMpnvq7ME7Sk8FX86YsBSRWBeVRkFbDv46",
@@ -66,6 +75,7 @@ const DEVNET: GullyCoreSolanaDeployment = {
       vaults: { admin: "8PFcZhTgnfmnHBwaVkQyMQUQNPD8T7frrmhvNVNJ7dJK", treasury: "6qFWns54ZqgDb8sLH6cPqW8tHqr6qeDJ4Z9zXjc8gEsg" },
     },
     feeSettings: "G3kRG1HAMUcZoCqtzE56QagpocCjgrKm4a3VqC52eA1j",
+    kitSettings: "5bi3FtvtNaptU27UWqM1sXyZKZt3QtKUCnY7GAzU4xWv",
     configs: { builder: "2VU7HYxokxJEYM9xhwL8njBnikJQG4hHrADZQb3ZKRFf", kre8: "4vfW7KeiMQ2WwBei9LH4kx67Nd19FLstoXUeww4jsqdy" },
     fees: {
       builderFeeRate: 3000,

@@ -3,6 +3,26 @@
 MIT. Source: <https://github.com/gully-labs/gully-core-sdk>. 0.3.0 is the first release on npm; earlier
 versions were never published.
 
+## 0.4.1 (2026-11-29)
+
+A patch release for `@gullylabs/core-sdk/solana`: the Solana devnet parity release. Nothing removed or renamed; the
+EVM address book is unchanged.
+
+- **Three new programs in the Solana address book** (devnet, deployed 2026-11-29, upgrade authority = the Squads
+  vault): `programs.lock`, `programs.airdrop`, `programs.split`, plus `kitSettings` (the Squads-owned caps for hosted
+  launchpads). They are new and **not audited**.
+- **Launch types**: `SOLANA_LAUNCH_TYPES` (Custom, FairLaunch, AntiSniperAggressive, Stealth, NoTax, Standard: one
+  list for EVM and Solana), `SOLANA_LAUNCH_LIMITS`, `getSolanaLaunchType`, `solanaLaunchTypeName`. `decodeLaunch` now
+  also returns `launchType`, `launchpad` (null on Gully terms), the hosted launchpad's shares, `airdropTokens` and the
+  hosted payouts. A launch opened before the upgrade reads as Standard.
+- **Hosted launchpads**: `decodeKitSettings` / `readKitSettings`, `decodeLaunchpad` / `readLaunchpad` /
+  `listLaunchpads`.
+- **Locks, airdrops, splits**: `decodeLock` / `readLock` / `listLocks` / `isLockUnlocked`, `decodeDistributor` /
+  `readDistributor` / `listDistributors`, `decodeClaimBitmap` / `readAirdropClaimed`, `decodeSplit` / `readSplit` /
+  `listSplits`. Reads only: nothing signs or sends.
+- `ByteReader` gains `u32()` and `bytes(n)`.
+- `scripts/sync-check.mjs` also compares the kit settings address.
+
 ## 0.4.0 (2026-11-28)
 
 A minor release: a new subpath and new helpers, nothing removed or renamed.
