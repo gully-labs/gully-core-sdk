@@ -1,5 +1,13 @@
 # Changelog — `@gullylabs/core-cli`
 
+## 0.4.1 (2026-11-29)
+
+- **`gullycore solana <info|launch-types|launches|launchpads|locks|airdrops|splits>`**: Gully Core on Solana devnet,
+  read only (`--mint`, `--rpc`, `--limit`, `--json`). It shows the five programs, the Squads, the fees read from the
+  chain, the launch types, hosted launchpads with the caps the Squads set, locks, airdrops and splits. Nothing on the
+  Solana side signs or sends. The Solana programs are not audited, and the command says so.
+- Built on `@gullylabs/core-sdk` 0.4.1.
+
 ## 0.4.0 (2026-11-28)
 
 - `gullycore airdrop create --days 1` works. The factory checks `expiresAt >= block.timestamp + 1 day` when

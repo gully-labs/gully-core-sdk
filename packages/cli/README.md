@@ -37,6 +37,7 @@ gullycore site create --chain gully-testnet           # a hosted Launchpad, DEX,
 | `gullycore fees` | fee controllers, the flat builder fee, the kit release, one pool's fees, read from the chain beside the rule |
 | `gullycore tokens list \| info` | the address book's tokens (`--all` adds what the API indexed), a token, a balance |
 | `gullycore chain list \| status` | where Gully Core runs, and one chain live |
+| `gullycore solana info \| launch-types \| launches \| launchpads \| locks \| airdrops \| splits` | Gully Core on Solana devnet, read only: the five programs, the Squads, fees read from the chain, launch types, hosted launchpads, locks, airdrops, splits. The Solana programs are not audited |
 | `gullycore config get \| set \| unset \| list \| path` | default network, slippage, keystore path, API and RPC URLs; never a key |
 | `gullycore completion <shell>` | completions for bash, zsh, fish, PowerShell |
 | `gullycore init [dir]` | scaffold the Gully Core app template: DEX, Launchpad or both (wraps `@gullylabs/create-core-app`) |

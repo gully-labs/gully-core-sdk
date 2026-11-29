@@ -9,6 +9,7 @@ import { BITMAP_FLAGS } from "./bitmap.js";
 import { CONFIG_SPEC } from "./config.js";
 import { DEVNET_FLAGS } from "./devnet.js";
 import { DOCTOR_SPEC } from "./doctor.js";
+import { SOLANA_SPEC, SOLANA_SUBCOMMANDS } from "./solana.js";
 import { CHAIN_LIST_SPEC, CHAIN_STATUS_SPEC, FEES_SPEC, TOKENS_INFO_SPEC, TOKENS_LIST_SPEC } from "./info.js";
 import { LAUNCH_SPEC } from "./launch.js";
 import { LIQUIDITY_ADD_SPEC, LIQUIDITY_REMOVE_SPEC } from "./liquidity.js";
@@ -62,6 +63,7 @@ export function commandTree(): Readonly<Record<string, Node>> {
     fees: leaf(specFlags(FEES_SPEC)),
     tokens: group({ list: TOKENS_LIST_SPEC, info: TOKENS_INFO_SPEC }),
     chain: group({ list: CHAIN_LIST_SPEC, status: CHAIN_STATUS_SPEC }),
+    solana: { subs: Object.fromEntries(SOLANA_SUBCOMMANDS.map((s) => [s, specFlags(SOLANA_SPEC)])), flags: specFlags(SOLANA_SPEC) },
     config: { subs: { list: [], get: [], set: [], unset: [], path: [] }, flags: specFlags(CONFIG_SPEC) },
     completion: { subs: { bash: [], zsh: [], fish: [], powershell: [] }, flags: [] },
     new: leaf(flagsOf(NEW_FLAGS)),

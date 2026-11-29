@@ -110,6 +110,7 @@ export async function syncCheck({ deployments = process.env.GULLYCORE_DEPLOYMENT
     else {
       q.push(...diffMaps(sb.programs, addr(rec.programs)));
       if (sb.feeSettings !== rec.accounts.feeSettings) q.push("feeSettings differs");
+      if (sb.kitSettings !== rec.accounts.kitSettings) q.push("kitSettings differs");
       if (sb.governance.upgradeAuthority !== rec.governance.upgradeAuthority) q.push("upgradeAuthority differs");
     }
     row(`solana-${cluster}`, "built Solana book == record", q);
