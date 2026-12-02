@@ -21,6 +21,9 @@ import {
   TOKEN_PROGRAM,
   anchorData,
   associatedTokenAddress,
+  compileMessage,
+  computeUnitLimitIx,
+  serializeTransaction,
   closeAccountIx,
   createAtaIdempotentIx,
   key,
@@ -210,6 +213,28 @@ export async function buildLaunchToken(args: Omit<Parameters<typeof buildOpenLau
   const a = await buildCreateLaunch({ deployment: args.deployment, creator: args.creator, mint, name: args.name, symbol: args.symbol, uri: args.uri, taxBps: args.taxBps });
   const b = buildOpenLaunch({ ...args, mint: mint.address });
   return { label: "Launch the coin", localSigners: [mint], computeUnits: 400_000, accounts: { ...a.accounts, ...b.accounts }, instructions: [...a.instructions, ...b.instructions] };
+}
+
+/** Largest raw transaction Solana accepts (bytes). */
+export const SOLANA_TX_MAX_BYTES = 1232;
+
+/** Size of a plan's signed transaction in bytes (signatures counted as 64 bytes each, any blockhash). */
+export function planTxBytes(feePayer: SolanaAddress, plan: SolanaTxPlan): number {
+  const instructions = plan.computeUnits ? [computeUnitLimitIx(plan.computeUnits), ...plan.instructions] : [...plan.instructions];
+  return serializeTransaction(compileMessage({ feePayer, recentBlockhash: "11111111111111111111111111111111", instructions })).length;
+}
+
+/**
+ * A launch as one transaction when it fits, else two (create the coin, then open trading). A hosted launchpad launch
+ * carries more accounts and can be over the 1232-byte limit; send the plans in order with `sendPlans`.
+ */
+export async function buildLaunchTokenPlans(args: Parameters<typeof buildLaunchToken>[0]): Promise<SolanaTxPlan[]> {
+  const mint = args.mint ?? (await generateSolanaKeypair());
+  const one = await buildLaunchToken({ ...args, mint });
+  if (planTxBytes(args.creator, one) <= SOLANA_TX_MAX_BYTES) return [one];
+  const a = await buildCreateLaunch({ deployment: args.deployment, creator: args.creator, mint, name: args.name, symbol: args.symbol, uri: args.uri, taxBps: args.taxBps });
+  const b = buildOpenLaunch({ ...args, mint: mint.address });
+  return [a, b];
 }
 
 // ---------------------------------------------------------------- hosted launchpads

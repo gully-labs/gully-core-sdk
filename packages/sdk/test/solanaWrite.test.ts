@@ -18,6 +18,9 @@ import {
   buildCreateLock,
   buildCreateSplit,
   buildLaunchToken,
+  buildLaunchTokenPlans,
+  planTxBytes,
+  SOLANA_TX_MAX_BYTES,
   buildOpenLaunch,
   buildRegisterLaunchpad,
   buildSell,
@@ -127,6 +130,16 @@ describe("plans", () => {
     expect(p.accounts.pool).toBe(TYPES.standard.pool);
     const hosted = buildOpenLaunch({ deployment: d, creator: DEPLOYER, mint: TYPES.standard.mint, seedLamports: 50_000_000n, buyLamports: 0n, params: { launchType: 1 }, ammConfig: d.configs.builder, launchpad: "DZjTvzkwgrgMu1MXfRunLPbuDJLPiQrBXtu58mYpCrfy" });
     expect(hosted.instructions[0]!.accounts[24]!.address).toBe(d.kitSettings);
+  });
+  it("a launch fits one transaction, a hosted launchpad launch is split in two (1232-byte limit)", async () => {
+    const base = { deployment: d, creator: DEPLOYER, name: "Skyline Demo Coin", symbol: "SKYD", uri: "https://gullycore.xyz/demos/skylinepad/", taxBps: 200, seedLamports: 50_000_000n, buyLamports: 10_000_000n };
+    const plain = await buildLaunchTokenPlans({ ...base, params: { launchType: 5 } });
+    expect(plain).toHaveLength(1);
+    expect(planTxBytes(DEPLOYER, plain[0]!)).toBeLessThanOrEqual(SOLANA_TX_MAX_BYTES);
+    const hosted = await buildLaunchTokenPlans({ ...base, params: { launchType: 1 }, ammConfig: d.configs.builder, launchpad: "DZjTvzkwgrgMu1MXfRunLPbuDJLPiQrBXtu58mYpCrfy" });
+    expect(hosted).toHaveLength(2);
+    expect(hosted[0]!.localSigners[0]!.address).toBe(hosted[1]!.accounts.mint ?? hosted[0]!.accounts.mint);
+    for (const p of hosted) expect(planTxBytes(DEPLOYER, p)).toBeLessThanOrEqual(SOLANA_TX_MAX_BYTES);
   });
   it("validates launch parameters the way the program does", () => {
     const o = { seedLamports: 50_000_000n, taxBps: 100, airdropAccounts: false };
