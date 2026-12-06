@@ -3,6 +3,23 @@
 MIT. Source: <https://github.com/gully-labs/gully-core-sdk>. 0.3.0 is the first release on npm; earlier
 versions were never published.
 
+## 0.5.0 (2026-12-06)
+
+- **New entry point `@gullylabs/core-sdk/cairn`**: Cairn (Gully Oracle) price feeds on Kinetiq Elysium 99901, mainnet
+  only. The address book (council, batcher, the 5 signers, GullyOracleAccess, GullyOracleFeedFactory,
+  GullyCorePoolTwapOracle, 4 crypto feeds, 12 perp-implied stock feeds) and reads: `readFeed` (fail closed:
+  `ok: false` with a reason for paused, stale, empty, not subscribed, bad answer or unreadable; `requireOpen` for
+  stock feeds), `requireFeedPrice`, `readFeedFlagged` (display only), `readMarketState`, `readUpdateFee`,
+  `readAccessPrices`, `listFeeds`, `findFeed`. **Beta, not audited, signers run by Gully Labs.**
+- **Router API on Kinetiq Elysium 99901** (Core train 6, live 2026-12-06): `GULLYCORE_ROUTER_CHAINS` /
+  `routerChainMode` list the served chains and how they fill (99901, 485590 and 6714: Gully Core pools only; Base,
+  BNB, Robinhood: Gully Core pools plus other venues). `GullyCoreRouterClient.tryQuote` returns
+  `{ ok: false, reason: "no-route", diagnostics }` when no source can fill the trade (for example no Gully Core pool
+  on Elysium yet) instead of throwing; every other error still throws.
+- Records `records/gully-oracle-{,stocks-,fees-}99901.json` are byte copies of the gully-ops deployment records;
+  `sync-check` compares the built book with https://cairnfeeds.xyz/api/v1/feeds.
+- Minor version because 0.4.x was never published to npm: 0.5.0 contains everything 0.4.0 and 0.4.1 list below.
+
 ## 0.4.1 (2026-11-29)
 
 A patch release for `@gullylabs/core-sdk/solana`: the Solana devnet parity release. Nothing removed or renamed; the

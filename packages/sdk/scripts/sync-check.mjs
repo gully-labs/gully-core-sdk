@@ -8,9 +8,14 @@
 
    It also checks the built address book (dist/) against the records, field by field, so a stale build fails too.
 
+   Cairn (Gully Oracle) on Kinetiq Elysium 99901: the built @gullylabs/core-sdk/cairn book == the live public feed list,
+   and, when GULLY_OPS_GENERATED is set (gully-ops is private), records/gully-oracle-*-99901.json == the gully-ops records.
+
    node scripts/sync-check.mjs [--json]
      GULLYCORE_DEPLOYMENTS   a local deployments/ folder or a base URL (default: raw GitHub, gully-core main)
      GULLYCORE_MANIFEST      a local file or a URL (default: https://gullycore.xyz/manifest.json)
+     CAIRN_FEEDS_API         a local file or a URL (default: https://cairnfeeds.xyz/api/v1/feeds)
+     GULLY_OPS_GENERATED     a local gully-ops l3/generated folder (optional; no row without it)
 
    Exit 0 = in sync, 1 = drift (each row printed), 2 = a source could not be read. */
 import { existsSync, readFileSync } from "node:fs";
@@ -23,6 +28,8 @@ export const CHAIN_IDS = [6714, 4663, 8453, 56, 99901, 485590];
 export const SOLANA_CLUSTERS = ["devnet"];
 const DEFAULT_DEPLOYMENTS = "https://raw.githubusercontent.com/gully-labs/gully-core/main/deployments";
 const DEFAULT_MANIFEST = "https://gullycore.xyz/manifest.json";
+const DEFAULT_CAIRN_API = "https://cairnfeeds.xyz/api/v1/feeds";
+export const CAIRN_RECORDS = ["gully-oracle-99901", "gully-oracle-stocks-99901", "gully-oracle-fees-99901"];
 
 async function readJson(source) {
   if (/^https?:\/\//.test(source)) {
@@ -114,6 +121,29 @@ export async function syncCheck({ deployments = process.env.GULLYCORE_DEPLOYMENT
       if (sb.governance.upgradeAuthority !== rec.governance.upgradeAuthority) q.push("upgradeAuthority differs");
     }
     row(`solana-${cluster}`, "built Solana book == record", q);
+  }
+  /* Cairn on Elysium 99901: the built book == the live public feed list (address, decimals, kind, pair per id). */
+  const cairnDist = join(root, "dist", "cairn", "index.js");
+  if (!existsSync(cairnDist)) row("cairn-99901", "built Cairn book == cairnfeeds.xyz/api/v1/feeds", ["dist/ missing: run npm run build"]);
+  else {
+    const cb = (await import(pathToFileURL(cairnDist).href)).CAIRN_DEPLOYMENTS[99901];
+    const api = await readJson(process.env.CAIRN_FEEDS_API || DEFAULT_CAIRN_API);
+    const key = (f) => [f.address.toLowerCase(), f.decimals, f.kind, f.pair].join(" ");
+    const p = [];
+    if (api.chainId !== 99901) p.push(`api chainId ${api.chainId}`);
+    p.push(...diffMaps(Object.fromEntries(cb.feeds.map((f) => [f.id, key(f)])), Object.fromEntries(api.feeds.map((f) => [f.id, key(f)]))));
+    row("cairn-99901", "built Cairn book == cairnfeeds.xyz/api/v1/feeds (id, address, decimals, kind, pair)", p);
+  }
+  const ops = process.env.GULLY_OPS_GENERATED;
+  if (ops) {
+    const q = [];
+    for (const name of CAIRN_RECORDS) {
+      const local = readFileSync(join(root, "records", `${name}.json`), "utf8");
+      const theirs = existsSync(join(ops, `${name}.json`)) ? readFileSync(join(ops, `${name}.json`), "utf8") : null;
+      if (theirs === null) q.push(`${name}.json missing in ${ops}`);
+      else if (JSON.stringify(JSON.parse(local)) !== JSON.stringify(JSON.parse(theirs))) q.push(`${name}.json differs: copy it from gully-ops l3/generated`);
+    }
+    row("cairn-99901", "SDK Cairn records == gully-ops l3/generated", q);
   }
   return rows;
 }

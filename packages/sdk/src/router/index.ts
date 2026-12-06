@@ -4,7 +4,12 @@
 export {
   GullyCoreRouterClient,
   GullyCoreRouterError,
+  GULLYCORE_ROUTER_CHAINS,
   approvalsOf,
+  routerChainMode,
+  type GullyCoreRouterChainMode,
+  type RouterQuoteAttempt,
+  type RouterSourceDiagnostic,
   type GullyCoreRouterClientOptions,
   type RouterApproval,
   type RouterErrorCode,

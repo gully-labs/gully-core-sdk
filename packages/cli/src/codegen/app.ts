@@ -359,5 +359,5 @@ export function sdkDependencyFor(targetDir: string, searchFrom: readonly string[
       dir = parent;
     }
   }
-  return "^0.4.0";
+  return "^0.5.0";
 }

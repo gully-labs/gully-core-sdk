@@ -14,6 +14,11 @@
  *  - `tx.chainId`, `tx.from` and the token pair must be what was asked for.
  *  - amounts arrive as decimal strings and are parsed to `bigint`; a non-integer is a hard error.
  *
+ * Chains: `GULLYCORE_ROUTER_CHAINS` lists the chains the Router API serves (read from each chain's
+ * `/v1/chains/:id/sources` on 2026-12-06). Kinetiq Elysium 99901 is served with Gully Core pools ONLY: no other
+ * venue, no FillRouter fee. A pair with no Gully Core pool answers NO_ROUTE; `tryQuote` turns that into an honest
+ * `{ ok: false, reason: "no-route" }` with the per-source diagnostics, never a made-up price.
+ *
  * API keys belong on servers. In a browser, call the router anonymously (it has its own small
  * anonymous limit) or through your own backend.
  */
@@ -52,6 +57,34 @@ export type RouterErrorCode =
   | "INTERNAL"
   | "UNTRUSTED_RESPONSE"
   | "TRANSPORT";
+
+/** How the Router API fills trades on a chain: Gully Core pools only, or Gully Core pools plus other venues
+ *  (0.15% FillRouter fee on fills at another venue, 0 on Gully Core pools). Read from `/sources` on 2026-12-06. */
+export type GullyCoreRouterChainMode = "gully-core-pools-only" | "gully-core-and-other-venues";
+
+export const GULLYCORE_ROUTER_CHAINS: Readonly<Record<number, GullyCoreRouterChainMode>> = {
+  485590: "gully-core-pools-only",
+  6714: "gully-core-pools-only",
+  99901: "gully-core-pools-only",
+  8453: "gully-core-and-other-venues",
+  56: "gully-core-and-other-venues",
+  4663: "gully-core-and-other-venues",
+};
+
+/** The Router API's mode on `chainId`, or null when it does not serve that chain. */
+export function routerChainMode(chainId: number): GullyCoreRouterChainMode | null {
+  return GULLYCORE_ROUTER_CHAINS[chainId] ?? null;
+}
+
+export interface RouterSourceDiagnostic {
+  readonly sourceId: string;
+  readonly outcome: string;
+}
+
+export type RouterQuoteAttempt =
+  | { readonly ok: true; readonly quote: RouterQuote }
+  /** No source can fill this trade (e.g. no Gully Core pool for the pair yet). Not an error, not a price. */
+  | { readonly ok: false; readonly reason: "no-route"; readonly diagnostics: readonly RouterSourceDiagnostic[] };
 
 export class GullyCoreRouterError extends Error {
   constructor(
@@ -256,6 +289,26 @@ export class GullyCoreRouterClient {
     }
     if (!json["data"]) throw new GullyCoreRouterError("UNTRUSTED_RESPONSE", "router API response has no data", res.status);
     return json;
+  }
+
+  /**
+   * Like `quote`, but a trade no source can fill (NO_ROUTE: no pool for the pair, e.g. on Elysium before the first
+   * Gully Core pool) comes back as `{ ok: false, reason: "no-route", diagnostics }` instead of throwing. Every other
+   * error still throws.
+   */
+  async tryQuote(p: { chainId: number; tokenIn: Address; tokenOut: Address; amountIn: bigint; slippageBps?: number }): Promise<RouterQuoteAttempt> {
+    try {
+      return { ok: true, quote: await this.quote(p) };
+    } catch (e) {
+      if (e instanceof GullyCoreRouterError && e.code === "NO_ROUTE") {
+        const raw = (e.details as { diagnostics?: unknown } | undefined)?.diagnostics;
+        const diagnostics = Array.isArray(raw)
+          ? raw.filter((d): d is RouterSourceDiagnostic => typeof d === "object" && d !== null && typeof (d as RouterSourceDiagnostic).sourceId === "string").map((d) => ({ sourceId: d.sourceId, outcome: String(d.outcome) }))
+          : [];
+        return { ok: false, reason: "no-route", diagnostics };
+      }
+      throw e;
+    }
   }
 
   async quote(p: { chainId: number; tokenIn: Address; tokenOut: Address; amountIn: bigint; slippageBps?: number }): Promise<RouterQuote> {

@@ -1,5 +1,9 @@
 # Changelog — `@gullylabs/create-core-app`
 
+## 0.5.0 (2026-12-06)
+
+- The template installs `@gullylabs/core-sdk` ^0.5.0 (0.4.x was never published).
+
 ## 0.4.0 (2026-11-28)
 
 - The template installs `@gullylabs/core-sdk` ^0.4.0, `@gullylabs/core-widgets` ^0.4.0 (adds the `<gully-buys>` buy

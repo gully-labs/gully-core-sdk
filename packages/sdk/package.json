@@ -1,6 +1,6 @@
 {
   "name": "@gullylabs/core-sdk",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "MIT TypeScript SDK for Gully Core on Anubis, Robinhood Chain, Base, BNB Chain, Kinetiq Elysium and Gully Chain Testnet: the deployed contract address book, pool key/id derivation, hook permission bitmaps, typed events, quotes and the Gully Core registry. Build hooks without importing GPL Solidity.",
   "license": "MIT",
   "homepage": "https://docs.gullycore.xyz",
@@ -191,6 +191,16 @@
         "default": "./dist/cjs/solana/index.js"
       }
     },
+    "./cairn": {
+      "import": {
+        "types": "./dist/cairn/index.d.ts",
+        "default": "./dist/cairn/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/cairn/index.d.ts",
+        "default": "./dist/cjs/cairn/index.js"
+      }
+    },
     "./schema.graphql": "./schema.graphql",
     "./package.json": "./package.json"
   },
@@ -241,7 +251,9 @@
     "launchpad",
     "gully-chain",
     "anubis",
-    "solana"
+    "solana",
+    "oracle",
+    "cairn"
   ],
   "dependencies": {
     "viem": "^2.21.0"

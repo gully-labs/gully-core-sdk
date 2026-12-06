@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "chainId": 99901,
+  "network": "Kinetiq Elysium",
+  "product": "Gully Oracle fees + pool TWAP feeds",
+  "status": "live",
+  "mode": "broadcast",
+  "audited": false,
+  "licence": "GPL-2.0-or-later",
+  "deployedAt": "2026-12-02T05:18:02Z",
+  "commit": "89c1b3e430cc0eaefaf06f5346b637b7d595b280 (main, #971)",
+  "deployer": "0x92cFC047652d6aEf7eb0fa2744B912d9f627fA41",
+  "script": "l3/gully-core/packages/oracle/script/DeployGullyOracleFees.s.sol via l3/bin/deploy-gully-oracle-fees-mainnet.sh",
+  "owner": "0xeeA52db4B0233c4170cca7ef109aE70FE8f67F4c",
+  "treasury": "0xeeA52db4B0233c4170cca7ef109aE70FE8f67F4c",
+  "council": "0xEF79F6478dBa8adcbCbb59D94eF7e44d18E630bE",
+  "payToken": "0x0000000000000000000000000000000000000000",
+  "prices": {
+    "feedToken": 0,
+    "allToken": 0,
+    "feedNative": 0,
+    "allNative": 0,
+    "updateFeeWei": "123000000000000",
+    "graceSeconds": 259200,
+    "note": "reads are free; pay per pulled update in HYPE"
+  },
+  "caps": {
+    "csv": "0,0,7300000000000000000,36600000000000000000,4900000000000000",
+    "order": "feedToken,allToken,feedNativeWei,allNativeWei,updateFeeWei"
+  },
+  "poolTwap": {
+    "windowSeconds": 1800,
+    "minSamples": 10,
+    "maxPokeAgeSeconds": 300,
+    "minPokeGapSeconds": 30,
+    "maxTickDelta": 300,
+    "floorUsd": 500,
+    "thinUsd": 5000,
+    "quoteFeeds": {
+      "native": "0xE521eCfb4F0385f1eb674b26Cb504dCCA128B198",
+      "0xceeB06009b870430aC2872e3ba875aB6A9AB6699": "0xE521eCfb4F0385f1eb674b26Cb504dCCA128B198"
+    }
+  },
+  "contracts": {
+    "access": {
+      "address": "0x285A0688f689F76F3F124B386B94A8ca92D5609C",
+      "contract": "src/GullyOracleAccess.sol:GullyOracleAccess"
+    },
+    "factory": {
+      "address": "0x7E94aAefEd12079Fe9c4cF2109898FCCE8E4A17c",
+      "contract": "src/GullyOracleFeedFactory.sol:GullyOracleFeedFactory"
+    },
+    "poolTwapOracle": {
+      "address": "0xF7A90cA4eD20a7995a67421C0A5a17677C8588F6",
+      "contract": "src/twap/GullyCorePoolTwapOracle.sol:GullyCorePoolTwapOracle"
+    }
+  },
+  "read": "V2 feeds: AggregatorV3Interface, gated by GullyOracleAccess.canRead when a feed is in Subscription or Sponsored mode. Pool feeds: GullyCorePoolTwapOracle.read(poolId) (USD, 18 decimals) or the per-pool GullyCoreTwapFeed; both revert under $500 of active liquidity.",
+  "verification": {
+    "checkedAt": "2026-12-02T05:18:59Z",
+    "venues": [
+      "sourcify https://verify.gullychain.xyz"
+    ],
+    "allVerified": true,
+    "contracts": {
+      "0xEF79F6478dBa8adcbCbb59D94eF7e44d18E630bE": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xEF79F6478dBa8adcbCbb59D94eF7e44d18E630bE",
+        "sourcifyMatch": "match"
+      },
+      "0xE521eCfb4F0385f1eb674b26Cb504dCCA128B198": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xE521eCfb4F0385f1eb674b26Cb504dCCA128B198",
+        "sourcifyMatch": "match"
+      },
+      "0x285A0688f689F76F3F124B386B94A8ca92D5609C": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x285A0688f689F76F3F124B386B94A8ca92D5609C",
+        "sourcifyMatch": "match"
+      },
+      "0x7E94aAefEd12079Fe9c4cF2109898FCCE8E4A17c": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x7E94aAefEd12079Fe9c4cF2109898FCCE8E4A17c",
+        "sourcifyMatch": "match"
+      },
+      "0xF7A90cA4eD20a7995a67421C0A5a17677C8588F6": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xF7A90cA4eD20a7995a67421C0A5a17677C8588F6",
+        "sourcifyMatch": "match"
+      }
+    },
+    "unverified": []
+  },
+  "transactions": {
+    "access": "0xc22678e6130264c35cc182a20e4b7e34f9769d2bf8e8f8fc95a121c7508df7ef",
+    "factory": "0x39e4d7c60f71d5198be06b0260cbe81164f7ced6ef880ccbc8528bc24a8f5536",
+    "poolTwapOracle": "0x313b54aee7c3f6e0e2b1530201f2251c7c5d9dc2ed9c9fbe2ae54e68acce4fc1"
+  },
+  "explorerVerified": "elysium.kinetiq.xyz: x3 (2026-12-02)",
+  "gates": {
+    "gate1": "testnet 485590 live tests (gully-protocol design/contracts-live-test-2026-11-29/gully-oracle-fees*.md); mainnet gate-1 Safe batches pending owner signatures",
+    "gate2": "PASS 2026-12-02 (tools/secsuite run 3, packages/oracle/security-triage.json)",
+    "gate3": "forge invariants + Echidna/Medusa/Halmos + live sweeps"
+  }
+}
