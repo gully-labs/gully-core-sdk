@@ -14,6 +14,11 @@
  *  - `tx.chainId`, `tx.from` and the token pair must be what was asked for.
  *  - amounts arrive as decimal strings and are parsed to `bigint`; a non-integer is a hard error.
  *
+ * Chains: this client keeps no chain list; any chain in the address book works once the API serves it. Checked
+ * 2026-12-06: the API serves 485590, 6714, 8453, 56 and 4663. Kinetiq Elysium 99901 (Gully Core pools only) answers
+ * NOT_FOUND until Core train 6 ships it (gully-core-app #161 + gully-ops #1042).
+ * TODO(core-train-6): once `/v1/chains/99901/sources` answers 200, add a 99901 example and a router test row.
+ *
  * API keys belong on servers. In a browser, call the router anonymously (it has its own small
  * anonymous limit) or through your own backend.
  */

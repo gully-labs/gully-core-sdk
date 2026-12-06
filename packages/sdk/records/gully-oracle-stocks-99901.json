@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 2,
+  "chainId": 99901,
+  "network": "Kinetiq Elysium",
+  "product": "Cairn (Gully Oracle) stock feeds, perp-implied",
+  "status": "live",
+  "mode": "broadcast",
+  "audited": false,
+  "licence": "GPL-2.0-or-later",
+  "deployedAt": "2026-12-04T21:17:11Z",
+  "commit": "e01a92defe6df45ababe94227ec264a50ba9f92b",
+  "owner": "0xeeA52db4B0233c4170cca7ef109aE70FE8f67F4c",
+  "council": "0xEF79F6478dBa8adcbCbb59D94eF7e44d18E630bE",
+  "fees": "none: free to read",
+  "kind": "stock-perp",
+  "label": "perp-implied",
+  "labelShort": "Perp-implied",
+  "labelLong": "Perp-implied price: the price at which this stock's perpetual trades on Hyperliquid, not the stock's exchange price. It can differ from the exchange price, most of all when the stock market is closed.",
+  "source": "order books (impact bid/ask) of stock perpetuals on Hyperliquid builder-deployed venues, read from the public info API; primary venue xyz (trade.xyz); never a venue's oracle or mark price; no Chainlink data",
+  "sourceTerms": "read 2026-12-02 in a real browser: not forbidden in the text read, not expressly granted either; counsel item (owner). gully-protocol design/gully-oracle-2026-11-28/STOCK-SOURCES.md",
+  "venues": {
+    "xyz": {
+      "name": "trade.xyz (XYZ)",
+      "deployer": "0x88806a71d74ad0a510b350545c9ae490912f0888",
+      "role": "primary"
+    },
+    "io": {
+      "name": "EntropyIO",
+      "deployer": "0x320c8988e3d1b5198f335802d7bfd2728a8fcac6",
+      "role": "cross-check"
+    },
+    "para": {
+      "name": "Paragon",
+      "deployer": "0x8888888c43cbb7e1c4132542e46831bffd866ed3",
+      "role": "cross-check"
+    }
+  },
+  "floors": {
+    "minOiUsd": 5000000,
+    "minVolUsd": 2000000,
+    "maxSpreadPct": 0.3,
+    "maxMidGapPct": 0.25
+  },
+  "crossFloors": {
+    "minOiUsd": 1000000,
+    "minVolUsd": 1000000,
+    "maxSpreadPct": 0.6,
+    "maxMidGapPct": 0.5
+  },
+  "crossDevPct": 1.5,
+  "jumpPct": 10,
+  "jumpReads": 3,
+  "marketHours": "US equities flag on every round: 1 pre 04:00-09:30 ET, 2 regular 09:30-16:00, 3 post 16:00-20:00, 4 overnight 20:00-04:00 (Sun-Fri), 5 closed (Fri 20:00-Sun 20:00 ET and NYSE full-day holidays). Rounds are signed in every status (perps trade 24/7); marketState().open is true only in status 2.",
+  "params": {
+    "heartbeat": 3600,
+    "staleAfter": 7200,
+    "deviationBps": 50,
+    "jumpBps": 1000,
+    "confirmWindow": 900,
+    "maxSpreadBps": 200,
+    "maxObservationAge": 120
+  },
+  "contracts": {
+    "NVDA": {
+      "address": "0x0F3A9eEcdBbA77087f2254B22eA9d4C1570670Ac",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    },
+    "GOOGL": {
+      "address": "0xD7ad26B4E6e745a5Ad8996CcD92A0146515aE1C8",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    },
+    "MU": {
+      "address": "0xB99FDc8f63596C26746A9BFEA0aF7231bad3c2Da",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    },
+    "AAPL": {
+      "address": "0xD1Ea47E885e9144C05f7DAB1FEb038a2f35D30cE",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    },
+    "AMZN": {
+      "address": "0xff1D8C2D1271013016Ed88B081F096aa1b403353",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    },
+    "NBIS": {
+      "address": "0xC82616CEf1305a5b47b14ac8AcDAE64BAe3315C6",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    },
+    "INTC": {
+      "address": "0xf028C904CA5e5D8D9F6e81c350133989A3215830",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    },
+    "TSLA": {
+      "address": "0x5b0FfC7015cE6eCcFD67fCb6ff5Def7DF5E332dd",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    },
+    "CRCL": {
+      "address": "0xf809a29787dC78Cfc283a8481AEf8f402dbC559a",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    },
+    "META": {
+      "address": "0xc4b8A56fe3e9A9D99286F0718d26C807f40d65a8",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    },
+    "SNDK": {
+      "address": "0x5B11Ed0f45268Ce2119a03abA798dDCe7EaC2ecb",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    },
+    "MSFT": {
+      "address": "0x9eAfa93966Ad90aa56e4f51Dc72fc27f65e3a41c",
+      "contract": "src/GullyOracleFeedV2.sol:GullyOracleFeedV2"
+    }
+  },
+  "feeds": {
+    "NVDA / USD (perp-implied)": "0x0F3A9eEcdBbA77087f2254B22eA9d4C1570670Ac",
+    "GOOGL / USD (perp-implied)": "0xD7ad26B4E6e745a5Ad8996CcD92A0146515aE1C8",
+    "MU / USD (perp-implied)": "0xB99FDc8f63596C26746A9BFEA0aF7231bad3c2Da",
+    "AAPL / USD (perp-implied)": "0xD1Ea47E885e9144C05f7DAB1FEb038a2f35D30cE",
+    "AMZN / USD (perp-implied)": "0xff1D8C2D1271013016Ed88B081F096aa1b403353",
+    "NBIS / USD (perp-implied)": "0xC82616CEf1305a5b47b14ac8AcDAE64BAe3315C6",
+    "INTC / USD (perp-implied)": "0xf028C904CA5e5D8D9F6e81c350133989A3215830",
+    "TSLA / USD (perp-implied)": "0x5b0FfC7015cE6eCcFD67fCb6ff5Def7DF5E332dd",
+    "CRCL / USD (perp-implied)": "0xf809a29787dC78Cfc283a8481AEf8f402dbC559a",
+    "META / USD (perp-implied)": "0xc4b8A56fe3e9A9D99286F0718d26C807f40d65a8",
+    "SNDK / USD (perp-implied)": "0x5B11Ed0f45268Ce2119a03abA798dDCe7EaC2ecb",
+    "MSFT / USD (perp-implied)": "0x9eAfa93966Ad90aa56e4f51Dc72fc27f65e3a41c"
+  },
+  "tickers": {
+    "NVDA": {
+      "address": "0x0F3A9eEcdBbA77087f2254B22eA9d4C1570670Ac",
+      "description": "NVDA / USD (perp-implied)",
+      "venues": [
+        "xyz",
+        "io"
+      ],
+      "sourceCountMax": 2
+    },
+    "GOOGL": {
+      "address": "0xD7ad26B4E6e745a5Ad8996CcD92A0146515aE1C8",
+      "description": "GOOGL / USD (perp-implied)",
+      "venues": [
+        "xyz",
+        "io"
+      ],
+      "sourceCountMax": 2
+    },
+    "MU": {
+      "address": "0xB99FDc8f63596C26746A9BFEA0aF7231bad3c2Da",
+      "description": "MU / USD (perp-implied)",
+      "venues": [
+        "xyz",
+        "io"
+      ],
+      "sourceCountMax": 2
+    },
+    "AAPL": {
+      "address": "0xD1Ea47E885e9144C05f7DAB1FEb038a2f35D30cE",
+      "description": "AAPL / USD (perp-implied)",
+      "venues": [
+        "xyz",
+        "io"
+      ],
+      "sourceCountMax": 2
+    },
+    "AMZN": {
+      "address": "0xff1D8C2D1271013016Ed88B081F096aa1b403353",
+      "description": "AMZN / USD (perp-implied)",
+      "venues": [
+        "xyz"
+      ],
+      "sourceCountMax": 1
+    },
+    "NBIS": {
+      "address": "0xC82616CEf1305a5b47b14ac8AcDAE64BAe3315C6",
+      "description": "NBIS / USD (perp-implied)",
+      "venues": [
+        "xyz",
+        "io"
+      ],
+      "sourceCountMax": 2
+    },
+    "INTC": {
+      "address": "0xf028C904CA5e5D8D9F6e81c350133989A3215830",
+      "description": "INTC / USD (perp-implied)",
+      "venues": [
+        "xyz",
+        "io"
+      ],
+      "sourceCountMax": 2
+    },
+    "TSLA": {
+      "address": "0x5b0FfC7015cE6eCcFD67fCb6ff5Def7DF5E332dd",
+      "description": "TSLA / USD (perp-implied)",
+      "venues": [
+        "xyz"
+      ],
+      "sourceCountMax": 1
+    },
+    "CRCL": {
+      "address": "0xf809a29787dC78Cfc283a8481AEf8f402dbC559a",
+      "description": "CRCL / USD (perp-implied)",
+      "venues": [
+        "xyz",
+        "io"
+      ],
+      "sourceCountMax": 2
+    },
+    "META": {
+      "address": "0xc4b8A56fe3e9A9D99286F0718d26C807f40d65a8",
+      "description": "META / USD (perp-implied)",
+      "venues": [
+        "xyz",
+        "io"
+      ],
+      "sourceCountMax": 2
+    },
+    "SNDK": {
+      "address": "0x5B11Ed0f45268Ce2119a03abA798dDCe7EaC2ecb",
+      "description": "SNDK / USD (perp-implied)",
+      "venues": [
+        "xyz",
+        "io"
+      ],
+      "sourceCountMax": 2
+    },
+    "MSFT": {
+      "address": "0x9eAfa93966Ad90aa56e4f51Dc72fc27f65e3a41c",
+      "description": "MSFT / USD (perp-implied)",
+      "venues": [
+        "xyz"
+      ],
+      "sourceCountMax": 1
+    }
+  },
+  "read": "AggregatorV3Interface latestRoundData() reverts when stale or paused; marketState() returns (status, open, halted, stale, updatedAt); readFlagged() for display. description() ends with (perp-implied).",
+  "verification": {
+    "checkedAt": "2026-12-04T21:24:28Z",
+    "venues": [
+      "sourcify https://verify.gullychain.xyz"
+    ],
+    "allVerified": true,
+    "contracts": {
+      "0xEF79F6478dBa8adcbCbb59D94eF7e44d18E630bE": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xEF79F6478dBa8adcbCbb59D94eF7e44d18E630bE",
+        "sourcifyMatch": "match"
+      },
+      "0x0F3A9eEcdBbA77087f2254B22eA9d4C1570670Ac": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x0F3A9eEcdBbA77087f2254B22eA9d4C1570670Ac",
+        "sourcifyMatch": "match"
+      },
+      "0xD7ad26B4E6e745a5Ad8996CcD92A0146515aE1C8": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xD7ad26B4E6e745a5Ad8996CcD92A0146515aE1C8",
+        "sourcifyMatch": "match"
+      },
+      "0xB99FDc8f63596C26746A9BFEA0aF7231bad3c2Da": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xB99FDc8f63596C26746A9BFEA0aF7231bad3c2Da",
+        "sourcifyMatch": "match"
+      },
+      "0xD1Ea47E885e9144C05f7DAB1FEb038a2f35D30cE": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xD1Ea47E885e9144C05f7DAB1FEb038a2f35D30cE",
+        "sourcifyMatch": "match"
+      },
+      "0xff1D8C2D1271013016Ed88B081F096aa1b403353": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xff1D8C2D1271013016Ed88B081F096aa1b403353",
+        "sourcifyMatch": "match"
+      },
+      "0xC82616CEf1305a5b47b14ac8AcDAE64BAe3315C6": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xC82616CEf1305a5b47b14ac8AcDAE64BAe3315C6",
+        "sourcifyMatch": "match"
+      },
+      "0xf028C904CA5e5D8D9F6e81c350133989A3215830": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xf028C904CA5e5D8D9F6e81c350133989A3215830",
+        "sourcifyMatch": "match"
+      },
+      "0x5b0FfC7015cE6eCcFD67fCb6ff5Def7DF5E332dd": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x5b0FfC7015cE6eCcFD67fCb6ff5Def7DF5E332dd",
+        "sourcifyMatch": "match"
+      },
+      "0xf809a29787dC78Cfc283a8481AEf8f402dbC559a": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xf809a29787dC78Cfc283a8481AEf8f402dbC559a",
+        "sourcifyMatch": "match"
+      },
+      "0xc4b8A56fe3e9A9D99286F0718d26C807f40d65a8": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xc4b8A56fe3e9A9D99286F0718d26C807f40d65a8",
+        "sourcifyMatch": "match"
+      },
+      "0x5B11Ed0f45268Ce2119a03abA798dDCe7EaC2ecb": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x5B11Ed0f45268Ce2119a03abA798dDCe7EaC2ecb",
+        "sourcifyMatch": "match"
+      },
+      "0x9eAfa93966Ad90aa56e4f51Dc72fc27f65e3a41c": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x9eAfa93966Ad90aa56e4f51Dc72fc27f65e3a41c",
+        "sourcifyMatch": "match"
+      }
+    },
+    "unverified": []
+  }
+}

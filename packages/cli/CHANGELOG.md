@@ -1,5 +1,10 @@
 # Changelog — `@gullylabs/core-cli`
 
+## 0.5.0 (2026-12-06)
+
+- Built on `@gullylabs/core-sdk` 0.5.0 (adds the Cairn feeds entry point). No command changes; 0.4.x was never
+  published, so 0.5.0 carries everything 0.4.0 and 0.4.1 list below.
+
 ## 0.4.1 (2026-11-29)
 
 - **`gullycore solana <info|launch-types|launches|launchpads|locks|airdrops|splits>`**: Gully Core on Solana devnet,

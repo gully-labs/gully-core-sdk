@@ -451,6 +451,41 @@ An address book is a claim, not a proof. Verify with `eth_getCode` before you re
 
 ---
 
+## Cairn price feeds (Kinetiq Elysium)
+
+`@gullylabs/core-sdk/cairn` (from 0.5.0) has the address book and fail-closed reads for **Cairn** (Gully Oracle) on
+Kinetiq Elysium 99901: 4 crypto feeds (ETH, BTC, USDC, HYPE / USD) and 12 stock feeds. Mainnet only; reading is free.
+
+> **Beta, not audited, signers run by Gully Labs.** The feed contracts have not been audited and every signer is run
+> by Gully Labs today. Stock feeds are **perp-implied**: the price at which the stock's perpetual trades on
+> Hyperliquid, not the stock's exchange price. It can differ from the exchange price, most of all when the stock
+> market is closed. Show the label next to the price.
+
+```ts
+import { createPublicClient, http } from "viem";
+import { listFeeds, readFeed, readFeedFlagged, readUpdateFee } from "@gullylabs/core-sdk/cairn";
+
+const client = createPublicClient({ transport: http("https://rpc.gullyrpc.xyz/gullychain/evm/99901") });
+
+listFeeds();                         // 16 feeds; listFeeds({ kind: "stock-perp" }) for the 12 stock feeds
+const eth = await readFeed({ client, feed: "eth-usd" });
+if (eth.ok) eth.price;               // "1401.1045191" (8 decimals, as a string)
+else eth.reason;                     // "paused" | "stale" | "no-data" | "not-subscribed" | "bad-answer" | "unreadable"
+
+const nvda = await readFeed({ client, feed: "NVDA", requireOpen: true }); // "market-closed" outside the US regular session
+nvda.ok && nvda.market?.status;      // "pre" | "regular" | "post" | "overnight" | "closed"
+
+await readFeedFlagged({ client, feed: "btc-usd" }); // display only: flags instead of reverts
+await readUpdateFee({ client, feed: "eth-usd" });    // wei of HYPE per pulled update; 0 for push feeds
+```
+
+`readFeed` returns a price only when the contract's own `latestRoundData` answered (it reverts when the feed is
+paused, empty or stale), the answer is positive and the round is younger than the feed's `staleAfter` by your clock
+too. In a contract, read the feed's `latestRoundData()` (AggregatorV3) directly: it fails closed the same way.
+The book is a copy of the deployment records and is checked against https://cairnfeeds.xyz/api/v1/feeds.
+
+---
+
 ## Solana (devnet)
 
 Gully Core also runs on Solana, **devnet only** (devnet SOL has no value). `@gullylabs/core-sdk/solana` (from 0.4.0)

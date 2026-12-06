@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "chainId": 99901,
+  "network": "Kinetiq Elysium",
+  "product": "Gully Oracle (Cairn) crypto feeds",
+  "status": "live",
+  "stage": "beta",
+  "mode": "broadcast",
+  "audited": false,
+  "licence": "GPL-2.0-or-later",
+  "deployedAt": "2026-12-01T22:13:55Z",
+  "commit": "77c622d21d8aa5876db2cb5b88eee4c89257409f + HYPE 1 % (lane/oracle-fees-finish, see PR #956)",
+  "deployer": "0x92cFC047652d6aEf7eb0fa2744B912d9f627fA41",
+  "script": "l3/gully-core/packages/oracle/script/DeployGullyOracle.s.sol via l3/bin/deploy-gully-oracle-mainnet.sh",
+  "owner": "0xeeA52db4B0233c4170cca7ef109aE70FE8f67F4c",
+  "threshold": 3,
+  "signers": [
+    "0xfec9E45234a492810D80C76ea4B5675A478a67BF",
+    "0x490C6e2343e930a186712758Bd5d6c10001FBBAa",
+    "0xBeABaa24aA50BDa9dD1e08A57c165b0969bAA2b3",
+    "0x53F12948396bfe446cf5431045D3504b3E78936A",
+    "0xA65433ff15d49bB87815ad8C4E0118A04226F6Ec"
+  ],
+  "signerOperators": "all five run by Gully Labs (beta)",
+  "relayer": "0x21E2d928D0c011E131b8fc5E17331a471832e37d",
+  "fees": "none: reads are free (free beta)",
+  "contracts": {
+    "council": {
+      "address": "0xEF79F6478dBa8adcbCbb59D94eF7e44d18E630bE",
+      "contract": "src/GullyOracleCouncil.sol:GullyOracleCouncil"
+    },
+    "batcher": {
+      "address": "0x83c27971A9F7A6EF062A19cfb52C4bA86287A272",
+      "contract": "src/GullyOracleBatcher.sol:GullyOracleBatcher"
+    },
+    "feedEthUsd": {
+      "address": "0x125BD87b7A65c8d3830F55cD63b2c83c9518ab43",
+      "contract": "src/GullyOracleFeed.sol:GullyOracleFeed"
+    },
+    "feedBtcUsd": {
+      "address": "0xBB967A359e70845EBcBe4B63d2135B714b64ac52",
+      "contract": "src/GullyOracleFeed.sol:GullyOracleFeed"
+    },
+    "feedUsdcUsd": {
+      "address": "0xfa3aD9Ad1B15066c1Ee43Ef9B860004a43619155",
+      "contract": "src/GullyOracleFeed.sol:GullyOracleFeed"
+    },
+    "feedHypeUsd": {
+      "address": "0xE521eCfb4F0385f1eb674b26Cb504dCCA128B198",
+      "contract": "src/GullyOracleFeed.sol:GullyOracleFeed"
+    }
+  },
+  "feeds": {
+    "ETH / USD": "0x125BD87b7A65c8d3830F55cD63b2c83c9518ab43",
+    "BTC / USD": "0xBB967A359e70845EBcBe4B63d2135B714b64ac52",
+    "USDC / USD": "0xfa3aD9Ad1B15066c1Ee43Ef9B860004a43619155",
+    "HYPE / USD": "0xE521eCfb4F0385f1eb674b26Cb504dCCA128B198"
+  },
+  "read": "AggregatorV3Interface latestRoundData() (8 decimals); reverts when stale or paused. readFlagged() for display.",
+  "verification": {
+    "checkedAt": "2026-12-01T22:15:38Z",
+    "venues": [
+      "sourcify https://verify.gullychain.xyz"
+    ],
+    "allVerified": true,
+    "contracts": {
+      "0xEF79F6478dBa8adcbCbb59D94eF7e44d18E630bE": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xEF79F6478dBa8adcbCbb59D94eF7e44d18E630bE",
+        "sourcifyMatch": "match"
+      },
+      "0x83c27971A9F7A6EF062A19cfb52C4bA86287A272": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x83c27971A9F7A6EF062A19cfb52C4bA86287A272",
+        "sourcifyMatch": "match"
+      },
+      "0x125BD87b7A65c8d3830F55cD63b2c83c9518ab43": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0x125BD87b7A65c8d3830F55cD63b2c83c9518ab43",
+        "sourcifyMatch": "match"
+      },
+      "0xBB967A359e70845EBcBe4B63d2135B714b64ac52": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xBB967A359e70845EBcBe4B63d2135B714b64ac52",
+        "sourcifyMatch": "match"
+      },
+      "0xfa3aD9Ad1B15066c1Ee43Ef9B860004a43619155": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xfa3aD9Ad1B15066c1Ee43Ef9B860004a43619155",
+        "sourcifyMatch": "match"
+      },
+      "0xE521eCfb4F0385f1eb674b26Cb504dCCA128B198": {
+        "sourcify": "https://verify.gullychain.xyz/v2/contract/99901/0xE521eCfb4F0385f1eb674b26Cb504dCCA128B198",
+        "sourcifyMatch": "match"
+      }
+    },
+    "unverified": []
+  },
+  "transactions": {
+    "council": "0x4fbba4073b41ec686d179efa23045f9f2477c127502a96ab029554b83000a9f6",
+    "feedEthUsd": "0xdda8965de4c52f107d84a535c112836df9d5cf4a9de644bbadef34c6b10eca23",
+    "feedBtcUsd": "0x1978092904306d1b892c93c52bf9b15b3ea4710683c63602f557e53f59a667ce",
+    "feedUsdcUsd": "0x42e028a8b47b84a04ce70c3a04039e47d44d420bf84ecc35f0f32cda3b644f1b",
+    "feedHypeUsd": "0x3ee2a30097d43c2c6ee65399cc71a0c4eb264967fedd9dd4e332915ed7201f05",
+    "batcher": "0xdfd61feb371355d271f0dabfa5d27c7b9eac789cfff97b3d23cc2e888d921e7a",
+    "firstRound": "0x93597f5328a0e9eec9d57cc47a9f5d7dc5011197dd16c982d9d4d71b20fe957e"
+  },
+  "params": {
+    "ETH / USD": {
+      "heartbeat": 3600,
+      "staleAfter": 7200,
+      "deviationBps": 50
+    },
+    "BTC / USD": {
+      "heartbeat": 3600,
+      "staleAfter": 7200,
+      "deviationBps": 50
+    },
+    "USDC / USD": {
+      "heartbeat": 3600,
+      "staleAfter": 7200,
+      "deviationBps": 25
+    },
+    "HYPE / USD": {
+      "heartbeat": 3600,
+      "staleAfter": 7200,
+      "deviationBps": 100
+    }
+  },
+  "explorer": "https://elysium.kinetiq.xyz/explorer"
+}
