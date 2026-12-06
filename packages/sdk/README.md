@@ -451,6 +451,22 @@ An address book is a claim, not a proof. Verify with `eth_getCode` before you re
 
 ---
 
+## Router API on Kinetiq Elysium
+
+The Router API serves Kinetiq Elysium 99901 with **Gully Core pools only** (no other venue, no FillRouter fee). Until
+a pair has a Gully Core pool there, a quote has no route; `tryQuote` says so instead of throwing:
+
+```ts
+import { GullyCoreRouterClient, routerChainMode } from "@gullylabs/core-sdk/router";
+
+routerChainMode(99901);                 // "gully-core-pools-only"
+const c = new GullyCoreRouterClient({ baseUrl: "https://app.gullycore.xyz" });
+const r = await c.tryQuote({ chainId: 99901, tokenIn, tokenOut, amountIn });
+if (!r.ok) r.diagnostics;               // [{ sourceId: "GULLYCORE_INFINITY_CL", outcome: "no-pool" }, ...]
+```
+
+---
+
 ## Cairn price feeds (Kinetiq Elysium)
 
 `@gullylabs/core-sdk/cairn` (from 0.5.0) has the address book and fail-closed reads for **Cairn** (Gully Oracle) on
