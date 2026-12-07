@@ -505,7 +505,7 @@ The book is a copy of the deployment records and is checked against https://cair
 ## Solana (devnet)
 
 Gully Core also runs on Solana, **devnet only** (devnet SOL has no value). `@gullylabs/core-sdk/solana` (from 0.4.0)
-has the address book and a read client with the same names as the EVM side. It reads; it never signs or sends.
+has the address book and a read client with the same names as the EVM side.
 From 0.4.1 it also covers the launch types, hosted launchpads, locks, airdrops and splits. Gully's Solana programs
 are **not audited**.
 
@@ -528,6 +528,29 @@ const locks = await listLocks(rpc, d, { mint });         // token and LP locks
 const drops = await listDistributors(rpc, d, { mint });  // Merkle airdrops
 const splits = await listSplits(rpc, d);                 // fixed-share splits
 ```
+
+### Writes (next release): transaction builders + Wallet Standard
+
+Every write is a `build*` plan (instructions, the extra local keys that co-sign, a compute budget). A user's wallet
+signs through [Wallet Standard](https://github.com/wallet-standard/wallet-standard) (Phantom, Solflare, Backpack);
+the SDK never sees a user's key and refuses `solana:mainnet`. No Solana library is needed: PDAs, Borsh arguments and
+legacy transactions are built here, new keys (a mint, an airdrop base) come from WebCrypto Ed25519.
+
+```ts
+import { buildLaunchToken, buildBuy, buildSell, buildRegisterLaunchpad, buildCreateLock, buildWithdrawLock,
+  buildCreateDrop, buildFundDrop, buildClaimDrop, buildCreateSplit, buildClaimSplitSol, walletStandardSigner, sendPlan, simulatePlan } from "@gullylabs/core-sdk/solana";
+
+const signer = walletStandardSigner(wallet, wallet.accounts[0], "solana:devnet");
+// one transaction: mint + seed pool + opening buy, any of the six launch types (0 Custom ... 5 Standard)
+const launch = await buildLaunchToken({ deployment: d, creator: signer.address, name: "Pebble", symbol: "PBBL",
+  uri: "https://…/pebble.json", taxBps: 100, seedLamports: 50_000_000n, buyLamports: 10_000_000n, params: { launchType: 1 } });
+await sendPlan(rpc, signer, launch);
+await sendPlan(rpc, signer, buildBuy({ deployment: d, owner: signer.address, ammConfig: d.configs.kre8, mint: launch.accounts.mint, amountIn: 5_000_000n, minimumOut: 1n }));
+```
+
+`simulatePlan` previews a plan without signatures. The plans are checked against the live devnet programs
+(`SOLANA_DEVNET_SIM=1 npx vitest run test/solanaWrite.test.ts`) and sent end to end on a local validator that clones
+the devnet programs (`test/solanaLocalnet.test.ts`).
 
 ## The differentiator: permissions live in the pool key, not the address
 
