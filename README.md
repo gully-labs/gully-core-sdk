@@ -11,6 +11,20 @@ PancakeSwap Infinity's audited core. MIT licensed.
 | [`@gullylabs/core-connect`](packages/connect) | The template's wallet layer over RainbowKit and wagmi: the Gully Core chain list, a connect button and a chain switcher. | `npm i @gullylabs/core-connect @rainbow-me/rainbowkit wagmi viem @tanstack/react-query` |
 | [`@gullylabs/core-widgets`](packages/widgets) | The template's React widgets: swap, launch, liquidity and locks, every send simulated first. | `npm i @gullylabs/core-widgets viem react react-dom` |
 
+## Quick start
+
+```sh
+npm i @gullylabs/core-sdk viem                  # 0.3.1 on npm today
+npm create @gullylabs/core-app@latest my-app    # scaffold a DEX or launchpad app
+```
+
+```ts
+import { GULLYCORE_CHAIN_IDS, getDeployment } from "@gullylabs/core-sdk";
+for (const id of GULLYCORE_CHAIN_IDS) console.log(id, getDeployment(id)?.vault);
+```
+
+Try Gully Core: [gullycore.xyz](https://gullycore.xyz/?utm_source=github&utm_medium=readme&utm_campaign=gully-core-sdk) · docs: [docs.gullycore.xyz](https://docs.gullycore.xyz/?utm_source=github&utm_medium=readme&utm_campaign=gully-core-sdk). If the SDK helps you, star this repo and follow [@gullycore on X](https://x.com/gullycore).
+
 CommonJS note: `require("@gullylabs/core-sdk")` works at runtime. viem publishes ESM-only type definitions, so a
 TypeScript project compiled as CommonJS with `moduleResolution: node16` needs `skipLibCheck` (the default in most
 setups); ESM and bundler projects need nothing.
