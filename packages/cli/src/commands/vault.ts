@@ -39,6 +39,7 @@ import {
   readVault,
   readVaultAddresses,
   readVaultCreateContext,
+  readVaultTwap,
   sharesForAmounts,
   validateVaultConfig,
   vaultCreateSafeValue,
@@ -57,9 +58,9 @@ import { ui } from "../lib/brand.js";
 import { CHAIN_FLAGS, assertLiveChain, requireDeployment, resolveChain, type ChainContext } from "../lib/chain.js";
 import { helpText, parseCommand, requireFlag, type CommandSpec } from "../lib/command.js";
 import { loadConfig } from "../lib/config.js";
-import { assertMayWrite, flowExit, runFlow, type FlowTx } from "../lib/flow.js";
+import { assertMayWrite, flowExit, runFlow, type FlowResult, type FlowTx } from "../lib/flow.js";
 import type { Output } from "../lib/output.js";
-import { apiPools, assertPoolId, findPool, scanPools, type PoolRecord } from "../lib/pools.js";
+import { apiPools, assertPoolId, findPool, readPoolState, scanPools, type PoolRecord } from "../lib/pools.js";
 import { canPrompt } from "../lib/prompt.js";
 import { SLIPPAGE_FLAGS, slippageBps } from "../lib/slippage.js";
 import { resolveToken, type ResolvedToken } from "../lib/tokens.js";
@@ -205,6 +206,32 @@ const REBALANCE_WORDS: Readonly<Record<string, string>> = {
 };
 export const rebalanceWords = (reason: string): string => REBALANCE_WORDS[reason] ?? reason;
 
+/** A vault refusal by the contract's error name, in plain words. */
+const REVERT_WORDS: Readonly<Record<string, string>> = {
+  DeviationTooHigh: "the live price is too far from its average right now, so the vault will not place liquidity. Try again when the price has settled",
+  OracleUnreadable: "the pool's price oracle cannot be read yet (it needs more price history)",
+  CooldownActive: "the waiting time since the last rebalance has not passed",
+  NoDrift: "the price has not moved far enough from the centre of the vault's range",
+  NothingToHarvest: "there are no trading fees to collect yet",
+  NothingToManage: "the vault holds nothing yet",
+  BelowMinimum: "you would receive less than your minimum; the pool's price moved. Try again, or raise --slippage",
+  AboveMaximum: "it would cost more than your maximum; the pool's price moved. Try again, or raise --slippage",
+  InsufficientFee: "the creation fee sent is below the factory's fee",
+  Expired: "the transaction's deadline passed before it was mined",
+  FeeOnTransferUnsupported: "one of the tokens takes a fee on transfer, which vaults do not support",
+};
+
+/** After a flow that would revert: the reason in plain words, when the contract's error is a known one. */
+function explainRefusal(out: Output, r: FlowResult): string | null {
+  if (r.ok) return null;
+  const error = [...r.simulations].reverse().find((s) => s.ok === false)?.error ?? "";
+  const name = Object.keys(REVERT_WORDS).find((n) => error.includes(n));
+  if (name === undefined) return null;
+  const words = REVERT_WORDS[name] as string;
+  out.line(`In plain words: ${words}.`);
+  return words;
+}
+
 function settingsRows(c: VaultConfig): Array<readonly [string, string]> {
   return [
     ["Main range", `${ticksText(c.baseHalfWidth)} each side of the average price`],
@@ -341,7 +368,16 @@ export async function runVaultPools(argv: readonly string[]): Promise<number> {
   const create = await readVaultCreateContext(ctx.client, factory, book === undefined || book === null ? [] : [book]);
   const pools = await poolDirectory(ctx, apiBase(cmd.str("api")), cmd.bool("from-chain"));
   const choices = vaultPoolChoices(pools, create.oracleHooks, d.clPoolManager);
-  const symbols = new Map(pools.map((p) => [p.poolId.toLowerCase(), p.symbols]));
+  const symbols = new Map<string, readonly [string, string] | undefined>(pools.map((p) => [p.poolId.toLowerCase(), p.symbols]));
+  for (const c of choices) {
+    if (symbols.get(c.poolId.toLowerCase()) !== undefined) continue;
+    try {
+      const [a, b] = await pairOf(ctx, { key: c.key });
+      symbols.set(c.poolId.toLowerCase(), [a.symbol, b.symbol]);
+    } catch {
+      /* the pool is listed without its pair's names */
+    }
+  }
   const fee = await nativeText(ctx, create.fees.feeWei);
   out.line(ui.bold(`${choices.length} pool${choices.length === 1 ? "" : "s"} on ${ctx.name} can host a vault`));
   if (choices.length === 0) {
@@ -350,7 +386,7 @@ export async function runVaultPools(argv: readonly string[]): Promise<number> {
   for (const c of choices) {
     const s = symbols.get(c.poolId.toLowerCase());
     const own = c.oracles.some((o) => o.self);
-    out.line(`  ${c.poolId}  ${s !== undefined ? `${s[0]}/${s[1]}` : "pair not named by the API"}  tick spacing ${c.tickSpacing}  ${own ? "has its own price oracle" : `reads the oracle of ${c.oracles[0]?.poolId.slice(0, 12)}…`}`);
+    out.line(`  ${c.poolId}  ${s !== undefined ? `${s[0]}/${s[1]}` : "pair not named"}  tick spacing ${c.tickSpacing}  ${own ? "has its own price oracle" : `reads the oracle of ${c.oracles[0]?.poolId.slice(0, 12)}…`}`);
   }
   out.line(`Creation fee now: ${fee.text}. Protocol fee: ${bpsPercent(create.fees.performanceFeeBps)} of what a vault earns.`);
   out.result("vault pools", {
@@ -471,6 +507,7 @@ export async function runVaultCreate(argv: readonly string[]): Promise<number> {
   const tx = { chainId: ctx.chainId, from: signer.address, to: built.to, data: built.data, value: built.value };
   const confirm = { prompting: !yes && !out.json && canPrompt(), yes, what: "This makes the vault and pays the creation fee. Its settings cannot be changed afterwards.", expected: "create" };
   const r = await runFlow(out, ctx, signer, [{ label: "createVault", tx }], confirm, CREATE_ABIS);
+  const reason = explainRefusal(out, r);
   let created: Address | null = null;
   if (r.ok && r.sent.length > 0) {
     const first = r.sent[0] as { hash: Hex };
@@ -483,9 +520,38 @@ export async function runVaultCreate(argv: readonly string[]): Promise<number> {
   out.result("vault create", {
     chainId: ctx.chainId,
     tx,
-    result: { ...r, vault: created, predictedVault: predicted, poolId: pool.poolId, oraclePoolId: oracle.poolId, salt, config, creationFeeWei: fees.feeWei, creationFeeUsd: fee.usd, performanceFeeBps: fees.performanceFeeBps, frozen: true, notice: VAULT_NOT_AUDITED },
+    result: { ...r, vault: created, predictedVault: predicted, poolId: pool.poolId, oraclePoolId: oracle.poolId, salt, config, creationFeeWei: fees.feeWei, creationFeeUsd: fee.usd, performanceFeeBps: fees.performanceFeeBps, frozen: true, notice: VAULT_NOT_AUDITED, reason },
   });
   return flowExit(r);
+}
+
+/**
+ * Before a first deposit asks for an approval: the vault places its range from the average price and refuses
+ * while the live price is further from it than the vault's guard. Checked here so an approval is not sent for
+ * a deposit that cannot land. A read this check cannot make leaves the decision to the simulation.
+ */
+async function assertCanPlace(ctx: ChainContext, v: VaultState): Promise<void> {
+  let twap: Awaited<ReturnType<typeof readVaultTwap>>;
+  let spot: number;
+  try {
+    twap = await readVaultTwap(ctx.client, v.oracleKey, v.config.twapWindow);
+    const state = await readPoolState(ctx, { poolId: poolKeyToId(v.key), kind: "CL", key: v.key });
+    if (state.kind !== "CL") return;
+    spot = state.tick;
+  } catch {
+    return;
+  }
+  if (!twap.ok) {
+    throw new UserError(`the first deposit cannot be placed yet: ${REVERT_WORDS["OracleUnreadable"]}`, "nothing was sent. The oracle needs trades spread over the vault's averaging window", EXIT.SIMULATION);
+  }
+  const off = Math.abs(spot - twap.tick);
+  if (off > v.config.maxDeviation) {
+    throw new UserError(
+      `the first deposit cannot be placed now: the live price is ${ticksText(off)} from its average, and this vault's guard is ${ticksText(v.config.maxDeviation)}`,
+      `nothing was sent. Try again when the price has settled; the average is taken over ${humanSeconds(v.config.twapWindow)}`,
+      EXIT.SIMULATION,
+    );
+  }
 }
 
 const DEPOSIT_ABIS = [erc20Abi as unknown as Abi, MANAGED_VAULT_ABI as unknown as Abi];
@@ -522,6 +588,7 @@ export async function runVaultDeposit(argv: readonly string[]): Promise<number> 
     if (shares === 0n) throw new UserError("those amounts buy no shares", "the vault holds both currencies in a ratio: add the amounts in that ratio");
     call = buildDeposit({ vault, key: v.key, shares, max0, max1, to: signer.address, deadline });
   }
+  if (initial) await assertCanPlace(ctx, v);
   const txs: FlowTx[] = [];
   for (const [t, amount] of [[t0, initial ? want0 : max0], [t1, initial ? want1 : max1]] as const) {
     if (t.native || amount === 0n) continue;
@@ -543,7 +610,8 @@ export async function runVaultDeposit(argv: readonly string[]): Promise<number> 
   out.line(VAULT_NOT_AUDITED);
   const confirm = { prompting: !yes && !out.json && canPrompt(), yes, what: `This deposits into the ${t0.symbol}/${t1.symbol} vault.`, expected: "deposit" };
   const r = await runFlow(out, ctx, signer, txs, confirm, DEPOSIT_ABIS);
-  out.result("vault deposit", { chainId: ctx.chainId, txs: txs.map((t) => t.tx), result: { ...r, vault, initial, shares, amount0: want0, amount1: want1, max0: initial ? want0 : max0, max1: initial ? want1 : max1, notice: VAULT_NOT_AUDITED } });
+  const reason = explainRefusal(out, r);
+  out.result("vault deposit", { chainId: ctx.chainId, txs: txs.map((t) => t.tx), result: { ...r, vault, initial, shares, amount0: want0, amount1: want1, max0: initial ? want0 : max0, max1: initial ? want1 : max1, notice: VAULT_NOT_AUDITED, reason } });
   return flowExit(r);
 }
 
@@ -596,7 +664,8 @@ export async function runVaultWithdraw(argv: readonly string[]): Promise<number>
   const tx = { chainId: ctx.chainId, from: signer.address, to: call.to, data: call.data, value: call.value };
   const confirm = { prompting: !yes && !out.json && canPrompt(), yes, what: `This takes your share out of the ${t0.symbol}/${t1.symbol} vault.`, expected: "withdraw" };
   const r = await runFlow(out, ctx, signer, [{ label: "withdraw", tx }], confirm, VAULT_ABIS);
-  out.result("vault withdraw", { chainId: ctx.chainId, tx, result: { ...r, vault, shares, held, expected0: expect0, expected1: expect1, min0, min1, recipient } });
+  const reason = explainRefusal(out, r);
+  out.result("vault withdraw", { chainId: ctx.chainId, tx, result: { ...r, vault, shares, held, expected0: expect0, expected1: expect1, min0, min1, recipient, reason } });
   return flowExit(r);
 }
 
@@ -632,7 +701,8 @@ async function runUpkeep(argv: readonly string[], spec: CommandSpec, fn: "harves
   const tx = { chainId: ctx.chainId, from: signer.address, to: call.to, data: call.data, value: call.value };
   const confirm = { prompting: !yes && !out.json && canPrompt(), yes, what: fn === "harvest" ? "This harvests the vault's fees." : "This rebalances the vault.", expected: fn };
   const r = await runFlow(out, ctx, signer, [{ label: fn, tx }], confirm, VAULT_ABIS);
-  out.result(name, { chainId: ctx.chainId, tx, result: { ...r, vault } });
+  const reason = explainRefusal(out, r);
+  out.result(name, { chainId: ctx.chainId, tx, result: { ...r, vault, reason } });
   return flowExit(r);
 }
 

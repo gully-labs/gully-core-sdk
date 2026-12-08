@@ -56,7 +56,7 @@ function stockFactory(feeWei = 10n ** 15n): void {
   rpc.api(`/v1/chains/485590/pools/${ORACLE_POOL_ID}`, oraclePoolOnApi());
 }
 
-function stockVault(opts: { supply?: bigint; total0?: bigint; total1?: bigint; held?: bigint } = {}): void {
+function stockVault(opts: { supply?: bigint; total0?: bigint; total1?: bigint; held?: bigint; twapTick?: number } = {}): void {
   const supply = opts.supply ?? 100n * ETH;
   rpc.on(VAULT, MANAGED_VAULT_ABI, "poolKey", ORACLE_KEY);
   rpc.on(VAULT, MANAGED_VAULT_ABI, "oraclePoolKey", ORACLE_KEY);
@@ -70,6 +70,7 @@ function stockVault(opts: { supply?: bigint; total0?: bigint; total1?: bigint; h
   rpc.on(VAULT, MANAGED_VAULT_ABI, "positionLiquidity", [10n ** 20n, 10n ** 19n]);
   rpc.on(VAULT, MANAGED_VAULT_ABI, "lastRebalanceAt", 1_731_000_000n);
   rpc.on(VAULT, MANAGED_VAULT_ABI, "balanceOf", opts.held ?? 10n * ETH);
+  rpc.on(ORACLE_HOOK, ORACLE_HOOK_ABI, "consult", [opts.twapTick ?? 0, 60]);
 }
 
 beforeEach(async () => {
@@ -266,6 +267,17 @@ describe("gullycore vault deposit / withdraw", () => {
     const text = await capture(() => runVaultDeposit([VAULT, "--amount0", "1", "--amount1", "4", ...chain(), ...dry]));
     expect(text.stdout.split(VAULT_NOT_AUDITED)).toHaveLength(2);
     expect(text.stdout).toContain("sets the share price");
+    expect(rpc.sent).toHaveLength(0);
+  });
+
+  it("a first deposit while the live price is far from its average is refused before any approval", async () => {
+    stockVault({ supply: 0n, total0: 0n, total1: 0n, twapTick: 700 });
+    stockChain(rpc, { allowance: 0n });
+    await expect(capture(() => runVaultDeposit([VAULT, "--amount0", "1", "--amount1", "4", ...chain(), ...dry]))).rejects.toMatchObject({
+      exitCode: EXIT.SIMULATION,
+      message: expect.stringMatching(/cannot be placed now: the live price is 700 ticks .* from its average/),
+      hint: expect.stringMatching(/nothing was sent/),
+    });
     expect(rpc.sent).toHaveLength(0);
   });
 
