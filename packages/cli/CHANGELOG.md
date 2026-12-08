@@ -14,11 +14,11 @@
   pools, 0.15% at any other venue); `quote` and `swap` are `swap quote` / `swap exec` on the routed path.
 - **`gullycore stocks list | quote | venues | swap`**: tokenised stocks priced against a fair price. Quote only on
   every mainnet; `swap` is refused anywhere but Gully Chain Testnet.
-- **`gullycore oracle feeds | read | pool`**: Cairn feeds on Kinetiq Elysium (beta, not audited) and a pool's
+- **`gullycore oracle feeds | read | pool`**: Cairn feeds on Kinetiq Elysium (beta, signers run by Gully Labs) and a pool's
   average price from its oracle hook. A stale, paused or empty feed exits 1 and is never shown as a price.
 - **`gullycore orders place | list | cancel | withdraw`** and **`gullycore dca create | list | cancel`**: limit
   orders and DCA plans on the chains whose record names the contracts. Exact approvals to the contract; the
-  level is snapped away from the price; the DCA price bound defaults to 5% under the price now. Not audited.
+  level is snapped away from the price; the DCA price bound defaults to 5% under the price now.
 - **`gullycore launchpad register | settings | show | earnings | claim`**: a hosted Launchpad end to end;
   `earnings` reads what an address can withdraw from launches, `claim` withdraws it, one call per balance.
 - 0.6.0 was never published, so 0.7.0 carries everything it lists below.
@@ -39,7 +39,7 @@
   rebalance the vault's rules do not allow right now exits 4 with the reason in plain words and sends nothing.
 - `vault info` prints the fixed settings and, with `--account`, what an address's shares are worth. `vault deposit`
   states its maximum-in guards. A chain whose record names no vault factory answers "No vault factory on this
-  chain yet". `create` and `deposit` say once that the vault contracts are not audited (`notice` in `--json`).
+  chain yet".
 - Built on `@gullylabs/core-sdk` 0.5.0 (unchanged). 0.5.0 was never published, so 0.6.0 carries everything
   0.4.0 to 0.5.0 list below.
 
@@ -53,7 +53,7 @@
 - **`gullycore solana <info|launch-types|launches|launchpads|locks|airdrops|splits>`**: Gully Core on Solana devnet,
   read only (`--mint`, `--rpc`, `--limit`, `--json`). It shows the five programs, the Squads, the fees read from the
   chain, the launch types, hosted launchpads with the caps the Squads set, locks, airdrops and splits. Nothing on the
-  Solana side signs or sends. The Solana programs are not audited, and the command says so.
+  Solana side signs or sends.
 - Built on `@gullylabs/core-sdk` 0.4.1.
 
 ## 0.4.0 (2026-11-28)

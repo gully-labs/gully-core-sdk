@@ -10,7 +10,7 @@
  *   gullycore solana airdrops       Merkle airdrops           [--mint <mint>]
  *   gullycore solana splits         fixed-share splits
  *
- * Nothing here signs or sends: the Solana side of this CLI has no wallet. Gully's Solana programs are not audited.
+ * Nothing here signs or sends: the Solana side of this CLI has no wallet.
  */
 
 import {
@@ -25,7 +25,7 @@ import { UsageError, UserError, EXIT } from "../util/log.js";
 export const SOLANA_SUBCOMMANDS = ["info", "launch-types", "launches", "launchpads", "locks", "airdrops", "splits"] as const;
 type Sub = (typeof SOLANA_SUBCOMMANDS)[number];
 
-export const SOLANA_NOTE = "Solana devnet only: devnet SOL has no value. Gully's Solana programs are not audited.";
+export const SOLANA_NOTE = "Solana devnet only: devnet SOL has no value.";
 
 export const SOLANA_SPEC: CommandSpec = {
   name: "solana",
@@ -39,7 +39,7 @@ export const SOLANA_SPEC: CommandSpec = {
     json: { kind: "boolean", describe: "print one JSON document" },
   },
   /* The EVM line names PancakeSwap Infinity; the Solana programs are a different code base. */
-  brandLine: "Gully Core by Gully Labs · Solana devnet, read only · the Solana programs are not audited",
+  brandLine: "Gully Core by Gully Labs · Solana devnet, read only",
   examples: ["gullycore solana info", "gullycore solana launch-types --json", "gullycore solana locks --mint <mint>"],
 };
 

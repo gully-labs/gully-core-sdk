@@ -8,7 +8,7 @@
  *                  is reported as that (exit 1), never as a price.
  *   pool <poolId>  a Gully Core pool's average price from its price oracle hook, beside the live price.
  *
- * Cairn is in beta, not audited, and its signers are run by Gully Labs: every Cairn output says so.
+ * Cairn is in beta and its signers are run by Gully Labs: every Cairn output says so.
  */
 
 import { CAIRN_CHAIN_IDS, PERP_IMPLIED_LABEL, cairnDeployment, findFeed, listFeeds, readFeed, readFeedFlagged, type CairnFeed, type CairnFlaggedRead } from "@gullylabs/core-sdk/cairn";
@@ -26,7 +26,7 @@ import { getString } from "../util/args.js";
 import { EXIT, UsageError, UserError } from "../util/log.js";
 
 /** Said on every Cairn output, and carried in its JSON as `notice`. */
-export const CAIRN_LINE = "Cairn is in beta and not audited. Signers are run by Gully Labs.";
+export const CAIRN_LINE = "Cairn is in beta. Signers are run by Gully Labs.";
 
 const CAIRN_CHAIN = CAIRN_CHAIN_IDS[0] as number;
 const ZERO_HOOK = "0x0000000000000000000000000000000000000000";

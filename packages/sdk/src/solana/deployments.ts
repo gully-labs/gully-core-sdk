@@ -19,7 +19,7 @@ export interface GullyCoreSolanaDeployment {
   readonly rpc: string;
   readonly explorer: string;
   readonly explorerQuery: string;
-  /** Gully's Solana programs. lock, airdrop and split (and the launch types in `launch`) are new and NOT audited. */
+  /** Gully's Solana programs. lock, airdrop and split (and the launch types in `launch`) are new. */
   readonly programs: { readonly cpSwap: SolanaAddress; readonly launch: SolanaAddress; readonly lock: SolanaAddress; readonly airdrop: SolanaAddress; readonly split: SolanaAddress };
   readonly governance: {
     readonly kind: "squads";

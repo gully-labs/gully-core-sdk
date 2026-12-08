@@ -10,7 +10,7 @@
  *   records/gully-oracle-stocks-99901.json   12 stock feeds, perp-implied (GullyOracleFeedV2)
  *   records/gully-oracle-fees-99901.json     GullyOracleAccess, GullyOracleFeedFactory, GullyCorePoolTwapOracle
  *
- * BETA. The contracts are NOT audited and every signer is run by Gully Labs today. Owner of every contract: the
+ * BETA. Every signer is run by Gully Labs today. Owner of every contract: the
  * Elysium Safe. Reading a feed is free.
  *
  * A stock feed is PERP-IMPLIED: the price at which the stock's perpetual trades on Hyperliquid, not the stock's
@@ -69,7 +69,7 @@ export interface CairnDeployment {
 }
 
 export const CAIRN_NOTICE =
-  "Beta. The Cairn contracts are not audited and every signer is run by Gully Labs today. Stock feeds are perp-implied, not the official exchange price.";
+  "Beta. Every signer is run by Gully Labs today. Stock feeds are perp-implied, not the official exchange price.";
 
 export const PERP_IMPLIED_LABEL =
   "Perp-implied price: the price at which this stock's perpetual trades on Hyperliquid, not the stock's exchange price. It can differ from the exchange price, most of all when the stock market is closed.";

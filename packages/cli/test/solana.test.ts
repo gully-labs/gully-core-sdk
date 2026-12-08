@@ -71,7 +71,7 @@ describe("gullycore solana (read only, devnet)", () => {
     expect(j.result.types.map((t: { name: string }) => t.name)).toEqual(["Custom", "FairLaunch", "AntiSniperAggressive", "Stealth", "NoTax", "Standard"]);
     expect(calls).toEqual([]);
   });
-  it("info reads the fee settings and the kit settings and says the programs are not audited", async () => {
+  it("info reads the fee settings and the kit settings and says devnet, with no audit wording", async () => {
     const r = await capture(() => runSolana(["info", "--json"], { rpc: stubRpc() }));
     const j = parse(r.stdout).result;
     expect(Object.keys(j.deployment.programs).sort()).toEqual(["airdrop", "cpSwap", "launch", "lock", "split"]);
@@ -79,7 +79,8 @@ describe("gullycore solana (read only, devnet)", () => {
     expect(j.kitSettings.admin).toBe(d.governance.vaults.admin);
     expect(j.audited).toBe(false);
     const human = await capture(() => runSolana(["info"], { rpc: stubRpc() }));
-    expect(human.stdout).toContain("not audited");
+    expect(human.stdout).toContain("devnet SOL has no value");
+    expect(human.stdout).not.toMatch(/audit/i);
     expect(human.stdout).toContain("0.3% to Gully, nothing else");
   });
   it("launches, launchpads, locks, airdrops and splits decode real devnet accounts", async () => {

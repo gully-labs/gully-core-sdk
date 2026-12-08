@@ -3,7 +3,7 @@
    A launch with a locked, vesting creator allocation:
    `GullyCoreCreatorVesting.launchVested(params, vesting)` and
    `launchVestedAndBuy(params, vesting, buy)` (gully-ops
-   l3/gully-core/packages/launch-periphery; not audited, testnet only).
+   l3/gully-core/packages/launch-periphery; testnet only).
 
    The rules are the contract's constants, restated here and kept equal by the
    test suite:
