@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   BUILDER_FEE_ABI,
+  BUILDER_POOL_RULES,
   FEE_TERMS,
   KIT_TENANT_TERMS_ABI,
   LAUNCHPAD_KIT_V2_RULES_ABI,
+  builderFeePipsNow,
   chainTermsSentence,
+  feeTermsFor,
   feeTermsTable,
   gullyTakePips,
   readChainFeeTerms,
@@ -20,6 +23,9 @@ import {
 const KIT = "0x00000000000000000000000000000000000000a1" as Address;
 const CONTROLLER = "0x00000000000000000000000000000000000000a2" as Address;
 const PAD = "0x00000000000000000000000000000000000000a3" as Address;
+/* A pool created one second before the founding cutoff, and one created at it. */
+const BEFORE = BUILDER_POOL_RULES.FOUNDING_CUTOFF_SECONDS - 1;
+const AFTER = BUILDER_POOL_RULES.FOUNDING_CUTOFF_SECONDS;
 
 class Revert extends Error {
   override name = "ContractFunctionExecutionError";
@@ -61,20 +67,30 @@ describe("the rule: two cases", () => {
     expect(FEE_TERMS.gully).toEqual({ kind: "gully", protocolTradeShareBps: 5_000, taxProtocolBps: 1_000, coreProtocolFeePips: 0, gullyLaunchFee: true });
   });
 
-  it("outside terms: a flat 0.30% of every trade and nothing else", () => {
-    expect(FEE_TERMS.outside).toEqual({ kind: "outside", protocolTradeShareBps: 0, taxProtocolBps: 0, coreProtocolFeePips: 3_000, gullyLaunchFee: false });
+  it("outside terms: the builder fee of the pool and nothing else (0.125% before the cutoff, 0.30% after)", () => {
+    expect(feeTermsFor("outside", BEFORE)).toEqual({ kind: "outside", protocolTradeShareBps: 0, taxProtocolBps: 0, coreProtocolFeePips: 1_250, gullyLaunchFee: false });
+    expect(feeTermsFor("outside", AFTER)).toEqual({ kind: "outside", protocolTradeShareBps: 0, taxProtocolBps: 0, coreProtocolFeePips: 3_000, gullyLaunchFee: false });
+    /* the constant answers for a pool created now */
+    expect(FEE_TERMS.outside.coreProtocolFeePips).toBe(builderFeePipsNow());
+    expect(feeTermsFor("gully", AFTER)).toBe(FEE_TERMS.gully);
   });
 
   it("what Gully takes from one trade, in pips of the trade", () => {
-    /* 1% total (no tax): Gully terms 0.50%, outside 0.30%. */
+    /* 1% total (no tax): Gully terms 0.50%, outside 0.125% on a founding pool and 0.30% on a later one. */
     expect(gullyTakePips("gully", 100)).toBe(5_000);
-    expect(gullyTakePips("outside", 100)).toBe(3_000);
-    /* 3% total (2% tax): Gully terms 0.50% + 0.20% = 0.70% (worked example); outside still 0.30%. */
+    expect(gullyTakePips("outside", 100, BEFORE)).toBe(1_250);
+    expect(gullyTakePips("outside", 100, AFTER)).toBe(3_000);
+    expect(gullyTakePips("outside", 100)).toBe(builderFeePipsNow());
+    /* 3% total (2% tax): Gully terms 0.50% + 0.20% = 0.70% (worked example); outside is still the pool's builder fee. */
     expect(gullyTakePips("gully", 300)).toBe(7_000);
-    expect(gullyTakePips("outside", 300)).toBe(3_000);
+    expect(gullyTakePips("outside", 300, BEFORE)).toBe(1_250);
+    expect(gullyTakePips("outside", 300, AFTER)).toBe(3_000);
     /* 11% total (10% tax): 0.50% + 1.00%; outside does not move. */
     expect(gullyTakePips("gully", 1_100)).toBe(15_000);
-    expect(gullyTakePips("outside", 1_100)).toBe(3_000);
+    expect(gullyTakePips("outside", 1_100, BEFORE)).toBe(1_250);
+    expect(gullyTakePips("outside", 1_100, AFTER)).toBe(3_000);
+    /* the creation time never moves the Gully terms */
+    expect(gullyTakePips("gully", 1_100, BEFORE)).toBe(gullyTakePips("gully", 1_100, AFTER));
   });
 
   it("the table names every thing Gully does or does not take, and the two things that hold for both", () => {
@@ -83,7 +99,7 @@ describe("the rule: two cases", () => {
     const by = Object.fromEntries(rows.map((r) => [r.key, r]));
     expect(by["trade-fee"]).toMatchObject({ gully: "50% of it (0.50% of every trade)", outside: "None" });
     expect(by["creator-tax"]).toMatchObject({ gully: "10% of the tax", outside: "None" });
-    expect(by["core-fee"]).toMatchObject({ gully: "None", outside: "0.30% of every trade" });
+    expect(by["core-fee"]).toMatchObject({ gully: "None", outside: "0.125% of every trade on a pool created before 1 March 2027, 0.30% on a pool created after" });
     expect(by["launch-fee"]).toMatchObject({ gully: "Charged once per launch", outside: "None" });
     expect(by["floor"]!.gully).toBe(by["floor"]!.outside);
     expect(by["supply"]!.gully).toBe(by["supply"]!.outside);
@@ -109,7 +125,9 @@ describe("the chain: which case it can charge today", () => {
     const t = await readChainFeeTerms(chain({ release: 3, builderFee: 3_000 }), { kit: KIT, protocolFeeController: CONTROLLER, tenant: PAD });
     expect(t).toMatchObject({ release: 3, perTenantTerms: true, tenantDesignated: false, builderFeePips: 3_000 });
     expect(termsChargedToOutsideLaunchpads(t)).toBe("outside");
-    expect(chainTermsSentence(t, "Gully Chain")).toContain("pays Gully 0.30% of every trade and nothing else");
+    expect(chainTermsSentence(t, "Gully Chain")).toContain("a pool created on your Launchpad today pays Gully 0.30% of every trade and nothing else");
+    expect(chainTermsSentence(t, "Gully Chain")).toContain("The rule: 0.125% for pools created before 1 March 2027, 0.30% after. Nothing else.");
+    expect(chainTermsSentence({ ...t, builderFeePips: 1_250 }, "Gully Chain")).toContain("today pays Gully 0.125% of every trade and nothing else");
   });
 
   it("release 3: a Launchpad the Safe designated reads as designated; no Launchpad asked about reads null", async () => {

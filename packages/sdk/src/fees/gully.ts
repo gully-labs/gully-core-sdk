@@ -13,8 +13,8 @@
        `LAUNCH_TOTAL_SUPPLY`.
      - `LaunchTaxModule` (both launch guards): `MAX_TAX_BPS`, `MIN_PROTOCOL_BPS`,
        `TAX_FOREVER`.
-     - Decisions 2026-11-02 / 2026-11-03 (the fee picker, holder rewards)
-       and 2026-11-05 (the builder pool fee).
+     - Decisions 2026-11-02 / 2026-11-03 (the fee picker, holder rewards),
+       2026-11-05 (the builder pool fee) and 2026-12-08 (its founding rate).
 
    WHAT DIFFERS FROM THE UPSTREAM KIT THIS PRODUCT WAS PORTED FROM. Upstream
    settled every preset at 0.30%, let the creator and a tenant choose the
@@ -128,21 +128,42 @@ export function launchFeeBreakdown(args: {
 }
 
 /* ============================================================================
-   BUILDER AND PARTNER POOLS (2026-11-05).
+   BUILDER AND PARTNER POOLS (2026-11-05; the founding rate 2026-12-08).
 
    On a pool that is NOT a kit launch (a DEX pool, a hook pool, a stock market
-   pool) Gully takes 0.30% of every trade as the core protocol fee, set by
-   Gully's fee controller on the shared pool managers. A kit launch pays Gully
-   its 0.50% through the launch guard instead and carries NO extra 0.30%. The
-   builder's own fee sits on top (the pool's LP fee, a hook fee, or the
-   Launchpad's fee share). The Safe can lower the 0.30% per pool; nothing can
-   raise it above the core's 0.40% cap (`ProtocolFeeLibrary.MAX_PROTOCOL_FEE`).
-   The number below is the DEFAULT a surface shows; the rate in force on a pool
-   is `poolManager.getSlot0(id).protocolFee` and must be read for a real quote.
+   pool) Gully takes one protocol fee on every trade, set by Gully's fee
+   controller on the shared pool managers:
+
+     a pool created before 1 March 2027 00:00 UTC   0.125% (the founding rate)
+     a pool created from that moment                0.30%  (the standard rate)
+
+   The core stores a pool's protocol fee when the pool is created, so a pool
+   keeps the rate it was born with: a founding pool keeps 0.125% for good. The
+   controller's `builderFee()` is the fee a NEW pool is born with (1250 pips
+   until the cutoff, 3000 after). The same on every Gully Core EVM chain.
+
+   A kit launch on Gully's own terms pays Gully its 0.50% through the launch
+   guard instead and carries NO core protocol fee. The builder's own fee sits on
+   top (the pool's LP fee, a hook fee, or the Launchpad's fee share). The Safe
+   can lower the fee per pool; nothing can raise it above the core's 0.40% cap
+   (`ProtocolFeeLibrary.MAX_PROTOCOL_FEE`). The numbers below are the RULE a
+   surface shows; the rate in force on a pool is
+   `poolManager.getSlot0(id).protocolFee` and must be read for a real quote.
    ============================================================================ */
 
 export const BUILDER_POOL_RULES = {
-  /** Gully's default protocol fee on builder and partner pools, pips of 1e6 per direction: 0.30%. */
+  /** The founding rate, pips of 1e6 per direction: 0.125%, kept by every pool created before `FOUNDING_CUTOFF`. */
+  FOUNDING_FEE_PIPS: 1_250,
+  /** The standard rate, pips of 1e6 per direction: 0.30%, for a pool created from `FOUNDING_CUTOFF`. */
+  STANDARD_FEE_PIPS: 3_000,
+  /** The moment the founding rate stops applying to NEW pools (ISO 8601, UTC). */
+  FOUNDING_CUTOFF: "2027-03-01T00:00:00Z",
+  /** The same moment in unix seconds, to compare with a block timestamp. */
+  FOUNDING_CUTOFF_SECONDS: 1_803_859_200,
+  /**
+   * The STANDARD rate (same as `STANDARD_FEE_PIPS`), kept under its old name for compatibility. It is not
+   * the fee of a pool created today: use `builderFeePipsForPoolCreatedAt` or `builderFeePipsNow`.
+   */
   PROTOCOL_FEE_PIPS: 3_000,
   /** The core's immutable cap on a protocol fee, pips per direction: 0.40%. */
   MAX_PROTOCOL_FEE_PIPS: 4_000,
@@ -160,12 +181,50 @@ export interface BuilderPoolFeeView {
 }
 
 /**
- * The fee a trader pays on a builder pool with LP fee `lpFeePips`, and who gets what.
- * `protocolFeePips` defaults to Gully's 0.30%; pass the pool's own `protocolFee` once it is read
- * (the Safe may have lowered it for that pool).
+ * The builder fee a pool pays Gully by the rule, from the time the pool was created (unix seconds, the
+ * block timestamp of its creation): the founding rate before the cutoff, the standard rate from it.
  */
-export function builderPoolFees(args: { readonly lpFeePips: number; readonly protocolFeePips?: number }): BuilderPoolFeeView {
-  const protocolPips = args.protocolFeePips ?? BUILDER_POOL_RULES.PROTOCOL_FEE_PIPS;
+export function builderFeePipsForPoolCreatedAt(timestampSeconds: number | bigint): number {
+  const t = Number(timestampSeconds);
+  if (!Number.isFinite(t) || t < 0) throw new Error("A pool's creation time is unix seconds, 0 or more.");
+  return t < BUILDER_POOL_RULES.FOUNDING_CUTOFF_SECONDS ? BUILDER_POOL_RULES.FOUNDING_FEE_PIPS : BUILDER_POOL_RULES.STANDARD_FEE_PIPS;
+}
+
+/** The builder fee a pool created now is born with, by the rule. `nowMs` is for tests. */
+export function builderFeePipsNow(nowMs: number = Date.now()): number {
+  return builderFeePipsForPoolCreatedAt(Math.floor(nowMs / 1000));
+}
+
+/** The cutoff as a date a person reads, in UTC: "1 March 2027". */
+export function builderFeeCutoffLabel(): string {
+  const d = new Date(BUILDER_POOL_RULES.FOUNDING_CUTOFF);
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/** The two rates and the date, without a full stop: "0.125% for pools created before 1 March 2027, 0.30% after". */
+export function builderFeeRuleShort(): string {
+  return `${pipsPercentText(BUILDER_POOL_RULES.FOUNDING_FEE_PIPS)} for pools created before ${builderFeeCutoffLabel()}, ${pipsPercentText(BUILDER_POOL_RULES.STANDARD_FEE_PIPS)} after`;
+}
+
+/** The rule in one line: "0.125% for pools created before 1 March 2027, 0.30% after. Nothing else." */
+export function builderFeeRuleSentence(): string {
+  return `${builderFeeRuleShort()}. Nothing else.`;
+}
+
+/** The rule inside a sentence, after "pays Gully": "0.125% of every trade on pools created before 1 March 2027, and 0.30% on pools created after". */
+export function builderFeeRuleInline(): string {
+  return `${pipsPercentText(BUILDER_POOL_RULES.FOUNDING_FEE_PIPS)} of every trade on pools created before ${builderFeeCutoffLabel()}, and ${pipsPercentText(BUILDER_POOL_RULES.STANDARD_FEE_PIPS)} on pools created after`;
+}
+
+/**
+ * The fee a trader pays on a builder pool with LP fee `lpFeePips`, and who gets what.
+ * `protocolFeePips` defaults to the rule's rate for the pool's creation time (`poolCreatedAt`, unix
+ * seconds; a pool created now when left out). Pass the pool's own `protocolFee` once it is read: the
+ * chain is the authority, and the Safe may have lowered it for that pool.
+ */
+export function builderPoolFees(args: { readonly lpFeePips: number; readonly protocolFeePips?: number; readonly poolCreatedAt?: number | bigint }): BuilderPoolFeeView {
+  const protocolPips = args.protocolFeePips ?? (args.poolCreatedAt === undefined ? builderFeePipsNow() : builderFeePipsForPoolCreatedAt(args.poolCreatedAt));
   if (protocolPips < 0 || protocolPips > BUILDER_POOL_RULES.MAX_PROTOCOL_FEE_PIPS) {
     throw new Error(`A protocol fee is 0 to ${BUILDER_POOL_RULES.MAX_PROTOCOL_FEE_PIPS} pips (the core's cap).`);
   }
@@ -174,9 +233,9 @@ export function builderPoolFees(args: { readonly lpFeePips: number; readonly pro
   return { protocolPips, lpPips: totalPips - protocolPips, totalPips };
 }
 
-/** Percent text for pips of 1e6 ("0.30%"), two decimals, for fee tables. */
+/** Percent text for pips of 1e6 ("0.30%", "0.125%"): two decimals, a third only when it is not zero. */
 export function pipsPercentText(pips: number): string {
-  return `${(pips / 10_000).toFixed(2)}%`;
+  return `${(pips / 10_000).toFixed(3).replace(/(\.\d\d)0$/, "$1")}%`;
 }
 /** Percent text for hundredths of a bp ("1.30%"). */
 export function centiBpsPercentText(centiBps: number): string {

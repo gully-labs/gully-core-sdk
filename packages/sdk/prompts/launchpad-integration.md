@@ -112,8 +112,10 @@ chain and does the whole launch in one call. I am NOT deploying the kit, the gua
    a number of seconds, the protocol's share. `limits.rules` carries what the kit FIXES for every
    launch: a steady trade fee of at least 1%, the protocol's share of it (0 on an outside launch, and
    exactly 50% only on a Launchpad Gully designated that opted in), and a total supply of exactly
-   1,000,000,000 tokens. An outside launch pays Gully a flat 0.30% of every trade as the pool's
-   protocol fee, and no launch fee and no share of the fee or the tax. A form offers the total fee as a pick from
+   1,000,000,000 tokens. An outside launch pays Gully one protocol fee on every trade of its pool:
+   0.125% when the pool is created before 1 March 2027 (the pool keeps that rate), 0.30% when it is created
+   after (`BUILDER_POOL_RULES`, `builderFeePipsForPoolCreatedAt`, `builderFeeRuleSentence`), and no launch
+   fee and no share of the fee or the tax. A form offers the total fee as a pick from
    `TOTAL_FEE_CHOICES_BPS` (1% to 11% in 0.5% steps; the tax is the total minus the 1% trade fee) and
    shows the split with `launchFeeBreakdown`. Use `PRESET` by name; a
    bare `0` is `Custom`, which reads the schedule fields directly and, left at zero, launches

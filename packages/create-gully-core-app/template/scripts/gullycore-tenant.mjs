@@ -170,7 +170,7 @@ async function main() {
     active: !deactivate,
     maxTaxBps: 0,
     taxIntegratorBps: 0,
-    /* Only a Launchpad the Gully Safe designated can use this. Yours pays the flat 0.30% of every trade and nothing else. */
+    /* Only a Launchpad the Gully Safe designated can use this. Yours pays the builder fee on every trade and nothing else (BUILDER_POOL_RULES in the SDK). */
     gullyTerms: false,
   };
   /* Pad or wallet? Decided by what is at chain.launchTenant, never by the config's say-so. */

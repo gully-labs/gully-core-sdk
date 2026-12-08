@@ -2,12 +2,13 @@
 /**
  * The read-only commands: `gullycore fees`, `gullycore tokens`, `gullycore chain`.
  *
- * `fees` keeps the rule and the chain apart, as the SDK's `fees/terms.ts` does: the flat 0.30% for outside
- * builders is the rule, and the numbers beside it are read from the pool managers and the installed fee
- * controller. Where the chain does not charge the rule yet, the output says so.
+ * `fees` keeps the rule and the chain apart, as the SDK's `fees/terms.ts` does: the builder fee for outside
+ * builders (the founding rate for pools created before the cutoff, the standard rate after; the numbers and
+ * the date are the SDK's `BUILDER_POOL_RULES`) is the rule, and the numbers beside it are read from the pool
+ * managers and the installed fee controller. Where the chain does not charge the rule yet, the output says so.
  */
 
-import { BUILDER_POOL_RULES, GULLYCORE_CHAIN_IDS, MAX_PROTOCOL_FEE, chainById, feeTermsTable, getDeployment, pipsPercentText, readChainFeeTerms, chainTermsSentence, type ChainFeeTerms } from "@gullylabs/core-sdk";
+import { BUILDER_POOL_RULES, GULLYCORE_CHAIN_IDS, MAX_PROTOCOL_FEE, builderFeePipsNow, builderFeeRuleSentence, chainById, feeTermsTable, getDeployment, pipsPercentText, readChainFeeTerms, chainTermsSentence, type ChainFeeTerms } from "@gullylabs/core-sdk";
 import { erc20Abi, getAddress, isAddress, isAddressEqual, type Address } from "viem";
 
 import { API_FLAGS, DEFAULT_API, apiBase, apiGet } from "../lib/api.js";
@@ -25,7 +26,7 @@ import { EXIT, UsageError, UserError } from "../util/log.js";
 
 export const FEES_SPEC: CommandSpec = {
   name: "fees",
-  summary: "what Gully charges, read from the chain: the flat 0.30% for outside builders, the fee controller, a pool",
+  summary: "what Gully charges, read from the chain: the builder fee for outside builders, the fee controller, a pool",
   usage: "gullycore fees --chain <chain> [--pool <id>] [--launchpad <address>]",
   bytes32Flags: ["pool"],
   flags: {
@@ -66,14 +67,16 @@ export async function runFees(argv: readonly string[]): Promise<number> {
   const kit = d.launchpadV2.launchpadKitV2;
   const terms: ChainFeeTerms | null = kit === null ? null : await readChainFeeTerms(ctx.client, { kit, protocolFeeController: clController, tenant: launchpad === undefined ? null : getAddress(launchpad) });
   const builderFee = terms?.builderFeePips ?? null;
-  const flatInForce = builderFee === BUILDER_POOL_RULES.PROTOCOL_FEE_PIPS;
+  /* the fee a pool created now is born with by the rule: the founding rate before the cutoff, the standard rate from it */
+  const ruleNow = builderFeePipsNow();
+  const flatInForce = builderFee === ruleNow;
   const wired = (c: Address | null): string => (c === null ? "none" : isAddressEqual(c, d.feeController) ? `${c} (the address book's)` : `${c} (not the address book's)`);
 
   out.line(ui.bold(`On ${ctx.name}, read from the chain`));
   out.rows([
     ["CL fee controller", wired(clController)],
     ["Bin fee controller", wired(binController)],
-    ["Flat builder fee", builderFee === null ? "not in force: the installed controller has no builderFee()" : pipsPercentText(builderFee)],
+    ["Builder fee for a new pool", builderFee === null ? "not in force: the installed controller has no builderFee()" : `${pipsPercentText(builderFee)}${builderFee === ruleNow ? "" : ` (the rule says ${pipsPercentText(ruleNow)} for a pool created today)`}`],
     ["Core cap", `${pipsPercentText(MAX_PROTOCOL_FEE)} per direction`],
     ["Launch kit", terms === null ? "not deployed" : `release ${terms.release}`],
     ...(terms !== null && terms.launchFeeWei !== null ? [["Launch fee", launchFeeText(terms, formatUnitsTrim(terms.launchFeeWei, ctx.chain.nativeCurrency.decimals), ctx.chain.nativeCurrency.symbol, launchpad !== undefined)] as const] : []),
@@ -96,7 +99,8 @@ export async function runFees(argv: readonly string[]): Promise<number> {
   }
 
   out.line("");
-  out.line(ui.bold("The rule (2026-11-05)"));
+  out.line(ui.bold("The rule"));
+  out.line(`Builder fee: ${builderFeeRuleSentence()} A pool keeps the rate it was created with.`);
   const table = feeTermsTable();
   out.rows(table.map((r) => [r.label, `outside builders: ${r.outside}. Gully's own surfaces: ${r.gully}.`] as const));
   out.result("fees", {
@@ -106,7 +110,11 @@ export async function runFees(argv: readonly string[]): Promise<number> {
       builderFeePips: builderFee,
       flatBuilderFeeInForce: flatInForce,
       capPips: MAX_PROTOCOL_FEE,
-      rulePips: BUILDER_POOL_RULES.PROTOCOL_FEE_PIPS,
+      rulePips: ruleNow,
+      foundingPips: BUILDER_POOL_RULES.FOUNDING_FEE_PIPS,
+      standardPips: BUILDER_POOL_RULES.STANDARD_FEE_PIPS,
+      foundingCutoff: BUILDER_POOL_RULES.FOUNDING_CUTOFF,
+      ruleSentence: builderFeeRuleSentence(),
       kit: terms,
       launchFee: terms === null || terms.launchFeeWei === null ? null : { gullyTermsWei: terms.launchFeeWei, outsideBuildersWei: terms.release >= 3 ? 0n : terms.launchFeeWei, perTenant: terms.release >= 3, thisLaunchpadWei: launchpad === undefined || terms.tenantDesignated === null ? null : terms.tenantDesignated ? terms.launchFeeWei : 0n },
       sentence: terms === null ? null : chainTermsSentence(terms, ctx.name),

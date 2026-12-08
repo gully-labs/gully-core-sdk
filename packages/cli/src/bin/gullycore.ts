@@ -34,7 +34,7 @@ const COMMANDS = [
   ["launch", "launch a token on a locked pool with the launch kit, priced by its opening market cap"],
   ["vault", "managed vaults: list, read, pools that can host one, create, deposit, withdraw, harvest, rebalance"],
   ["lock", "lock tokens or a CL position, vest, check, claim"],
-  ["fees", "what Gully charges, read from the chain: the flat 0.30% for outside builders"],
+  ["fees", "what Gully charges, read from the chain: the builder fee for outside builders"],
   ["tokens", "the tokens on a chain, one token, a balance"],
   ["chain", "where Gully Core runs, and one chain's live status"],
   ["solana", "Gully Core on Solana devnet, read only: programs, launch types, launchpads, locks, airdrops, splits"],

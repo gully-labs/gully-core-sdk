@@ -2,18 +2,20 @@
 /* ============================================================================
    WHAT GULLY TAKES FROM A LAUNCH, BY WHOSE LAUNCHPAD IT WAS MADE ON.
 
-   Two cases (2026-11-05):
+   Two cases (2026-11-05; the builder fee's founding rate 2026-12-08):
 
      GULLY TERMS     a Launchpad the Gully governance Safe has designated AND that
                      has opted in itself (kre8 on Gully Chain). The release 2 rules:
                      the 1% trade fee split 50/50 with Gully, 10% of the creator
                      tax, the launch fee, and NO core protocol fee on the pool.
      OUTSIDE TERMS   every other Launchpad, DEX and builder, and a launch made
-                     with no Launchpad at all. Gully takes a flat 0.30% of every
-                     trade as the core protocol fee and nothing else: no share of
-                     the pool fee, no share of the creator tax, no launch fee.
-                     The creator and the Launchpad's owner split the pool fee and
-                     the tax as the Launchpad configures.
+                     with no Launchpad at all. Gully takes one core protocol fee
+                     on every trade and nothing else: 0.125% on a pool created
+                     before 1 March 2027 (kept by that pool), 0.30% on a pool
+                     created after. No share of the pool fee, no share of the
+                     creator tax, no launch fee. The creator and the Launchpad's
+                     owner split the pool fee and the tax as the Launchpad
+                     configures.
 
    Both keep the 1% minimum trade fee and the fixed 1,000,000,000 supply.
 
@@ -30,8 +32,8 @@
      release 3   the kit answers `gullyDesignated(address)`
      release 2   it does not, and answers `MIN_TRADE_FEE_PIPS()` (kitV2/rules.ts)
      release 1   neither
-   and the builder fee in force is the installed protocol fee controller's
-   `builderFee()` (V5); a V4 controller does not answer it.
+   and the builder fee a NEW pool is born with is the installed protocol fee
+   controller's `builderFee()` (V5); a V4 controller does not answer it.
    ============================================================================ */
 import type { Address, PublicClient } from "viem";
 
@@ -39,7 +41,16 @@ import { isRevertError } from "../chains/revert.js";
 import { readTenantConfig } from "../launchpad/kitV2/fees.js";
 import { readKitV2Rules } from "../launchpad/kitV2/rules.js";
 import type { KitV2Rules } from "../launchpad/kitV2/validate.js";
-import { BUILDER_POOL_RULES, GULLY_LAUNCH_RULES, pipsPercentText } from "./gully.js";
+import {
+  BUILDER_POOL_RULES,
+  GULLY_LAUNCH_RULES,
+  builderFeeCutoffLabel,
+  builderFeePipsForPoolCreatedAt,
+  builderFeePipsNow,
+  builderFeeRuleSentence,
+  builderFeeRuleShort,
+  pipsPercentText,
+} from "./gully.js";
 
 export type LaunchTermsKind = "gully" | "outside";
 
@@ -49,13 +60,17 @@ export interface LaunchTerms {
   readonly protocolTradeShareBps: number;
   /** Gully's share of a creator tax, bps of the tax. */
   readonly taxProtocolBps: number;
-  /** The core protocol fee on the pool, pips of every trade per direction. */
+  /** The core protocol fee on the pool, pips of every trade per direction. For outside terms: the rule's rate for a pool created now. */
   readonly coreProtocolFeePips: number;
   /** Whether Gully's launch fee is charged. */
   readonly gullyLaunchFee: boolean;
 }
 
-/** The rule, both cases. */
+/**
+ * The rule, both cases. `outside.coreProtocolFeePips` is read when asked and is the rule's rate for a pool
+ * created NOW (the founding rate before the cutoff, the standard rate from it); for a pool created at
+ * another time use `feeTermsFor("outside", createdAt)`.
+ */
 export const FEE_TERMS: Readonly<Record<LaunchTermsKind, LaunchTerms>> = {
   gully: {
     kind: "gully",
@@ -68,20 +83,36 @@ export const FEE_TERMS: Readonly<Record<LaunchTermsKind, LaunchTerms>> = {
     kind: "outside",
     protocolTradeShareBps: 0,
     taxProtocolBps: 0,
-    coreProtocolFeePips: BUILDER_POOL_RULES.PROTOCOL_FEE_PIPS,
+    get coreProtocolFeePips(): number {
+      return builderFeePipsNow();
+    },
     gullyLaunchFee: false,
   },
 };
+
+/** The terms of one case for a pool created at `poolCreatedAt` (unix seconds; now when left out). */
+export function feeTermsFor(kind: LaunchTermsKind, poolCreatedAt?: number | bigint): LaunchTerms {
+  if (kind === "gully") return FEE_TERMS.gully;
+  return {
+    kind: "outside",
+    protocolTradeShareBps: 0,
+    taxProtocolBps: 0,
+    coreProtocolFeePips: poolCreatedAt === undefined ? builderFeePipsNow() : builderFeePipsForPoolCreatedAt(poolCreatedAt),
+    gullyLaunchFee: false,
+  };
+}
 
 /**
  * What Gully takes from one trade, in pips of the trade (1e6 = the whole trade), for a launch whose total
  * fee is `totalBps` (the 1% trade fee plus the creator tax) under each case.
  *   gully:   half of the 1% trade fee + 10% of the tax
- *   outside: 0.30% of the trade, whatever the fee and the tax are
+ *   outside: the builder fee of the pool, whatever the fee and the tax are: 0.125% of the trade on a pool
+ *            created before 1 March 2027, 0.30% on a pool created after
+ * `poolCreatedAt` is the pool's creation time in unix seconds; left out, the pool is created now.
  */
-export function gullyTakePips(kind: LaunchTermsKind, totalBps: number): number {
+export function gullyTakePips(kind: LaunchTermsKind, totalBps: number, poolCreatedAt?: number | bigint): number {
   const taxBps = Math.max(0, totalBps - GULLY_LAUNCH_RULES.TRADE_FEE_BPS);
-  const t = FEE_TERMS[kind];
+  const t = feeTermsFor(kind, poolCreatedAt);
   const fromFee = (GULLY_LAUNCH_RULES.TRADE_FEE_BPS * 100 * t.protocolTradeShareBps) / 10_000;
   const fromTax = (taxBps * 100 * t.taxProtocolBps) / 10_000;
   return fromFee + fromTax + t.coreProtocolFeePips;
@@ -103,7 +134,12 @@ export function feeTermsTable(): readonly FeeTermsRow[] {
   return [
     { key: "trade-fee", label: `Gully's share of the ${fee} trade fee`, gully: `${half} of it (${pipsPercentText(GULLY_LAUNCH_RULES.MIN_TRADE_FEE_PIPS / 2)} of every trade)`, outside: "None" },
     { key: "creator-tax", label: "Gully's share of a creator tax", gully: `${GULLY_LAUNCH_RULES.TAX_PROTOCOL_BPS / 100}% of the tax`, outside: "None" },
-    { key: "core-fee", label: "Protocol fee on the pool", gully: "None", outside: `${pipsPercentText(BUILDER_POOL_RULES.PROTOCOL_FEE_PIPS)} of every trade` },
+    {
+      key: "core-fee",
+      label: "Protocol fee on the pool",
+      gully: "None",
+      outside: `${pipsPercentText(BUILDER_POOL_RULES.FOUNDING_FEE_PIPS)} of every trade on a pool created before ${builderFeeCutoffLabel()}, ${pipsPercentText(BUILDER_POOL_RULES.STANDARD_FEE_PIPS)} on a pool created after`,
+    },
     { key: "launch-fee", label: "Gully launch fee", gully: "Charged once per launch", outside: "None" },
     { key: "floor", label: "Minimum trade fee", gully: fee, outside: fee },
     { key: "supply", label: "Supply of a launch", gully: "1,000,000,000", outside: "1,000,000,000" },
@@ -127,7 +163,7 @@ export interface ChainFeeTerms {
   readonly rules: KitV2Rules | null;
   /** The kit's launch fee in wei, or null when it could not be read. */
   readonly launchFeeWei: bigint | null;
-  /** The flat builder fee the installed fee controller charges, pips, or null when the controller has none (V4 and earlier). */
+  /** The builder fee a NEW pool is born with on this chain (the installed fee controller's `builderFee()`), pips, or null when the controller has none (V4 and earlier). */
   readonly builderFeePips: number | null;
   /** Release 3 only: whether the Safe has designated `tenant`; null on release 1 and 2, and when no tenant was asked about. */
   readonly tenantDesignated: boolean | null;
@@ -198,11 +234,11 @@ export function termsChargedToOutsideLaunchpads(chain: Pick<ChainFeeTerms, "perT
 export function chainTermsSentence(chain: ChainFeeTerms, chainName: string): string {
   if (chain.perTenantTerms) {
     const fee = chain.builderFeePips === null ? "the protocol fee its fee controller sets" : `${pipsPercentText(chain.builderFeePips)} of every trade`;
-    return `${chainName} runs launch kit release 3: a launch on your Launchpad pays Gully ${fee} and nothing else, unless Gully has designated the Launchpad and it has opted in.`;
+    return `${chainName} runs launch kit release 3: a pool created on your Launchpad today pays Gully ${fee} and nothing else, unless Gully has designated the Launchpad and it has opted in. The rule: ${builderFeeRuleSentence()}`;
   }
   if (chain.release === 2 && chain.rules !== null) {
     const share = `${chain.rules.protocolTradeShareBps / 100}%`;
-    return `${chainName} runs launch kit release 2, which has one set of terms for every Launchpad: today a launch here pays Gully ${share} of the ${pipsPercentText(chain.rules.minTradeFeePips)} trade fee, ${GULLY_LAUNCH_RULES.TAX_PROTOCOL_BPS / 100}% of any creator tax and the launch fee, whoever's Launchpad it is made on. The flat ${pipsPercentText(BUILDER_POOL_RULES.PROTOCOL_FEE_PIPS)} for outside Launchpads starts with release 3.`;
+    return `${chainName} runs launch kit release 2, which has one set of terms for every Launchpad: today a launch here pays Gully ${share} of the ${pipsPercentText(chain.rules.minTradeFeePips)} trade fee, ${GULLY_LAUNCH_RULES.TAX_PROTOCOL_BPS / 100}% of any creator tax and the launch fee, whoever's Launchpad it is made on. The builder fee for outside Launchpads (${builderFeeRuleShort()}) starts with release 3.`;
   }
   return `${chainName} runs an earlier launch kit; its launches follow that kit's own terms.`;
 }
