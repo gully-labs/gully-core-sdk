@@ -7,7 +7,7 @@
  *   const r = await readFeed({ client, feed: "eth-usd" });
  *   if (r.ok) console.log(r.price); else console.log(r.reason);
  *
- * BETA: not audited, signers run by Gully Labs. Stock feeds are perp-implied, not the official exchange price.
+ * BETA: signers run by Gully Labs. Stock feeds are perp-implied, not the official exchange price.
  */
 export * from "./book.js";
 export * from "./abi.js";

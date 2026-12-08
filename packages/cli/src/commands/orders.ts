@@ -15,7 +15,7 @@
  * Both contracts' addresses come from the SDK's address book (`rangeOrders`, `dca`); a chain whose record has
  * none answers "No limit orders on this chain yet". Approvals are exact and go to the orders contract itself.
  * Every write is simulated first and can be printed (`--print`), dry run (`--dry-run`) or written as a Safe
- * Transaction Builder file (`--safe-batch`). The orders contracts are not audited: placing and creating say so.
+ * Transaction Builder file (`--safe-batch`).
  */
 
 import { buildErc20Approve, readErc20Allowance } from "@gullylabs/core-sdk/lock";
@@ -60,8 +60,6 @@ import { resolveToken, type ResolvedToken } from "../lib/tokens.js";
 import { SIGNER_FLAGS, resolveSigner, signModeOf, type Signer } from "../lib/tx.js";
 import { EXIT, UsageError, UserError } from "../util/log.js";
 
-/** Said once on `orders place` and `dca create`, and carried in their JSON as `notice`. */
-export const ORDERS_NOT_AUDITED = "The limit-order and DCA contracts are not audited.";
 
 const ORDER_ABIS: readonly Abi[] = [RANGE_ORDERS_ABI as unknown as Abi, erc20Abi as unknown as Abi];
 const DCA_ABIS: readonly Abi[] = [DCA_ABI as unknown as Abi, erc20Abi as unknown as Abi];
@@ -330,14 +328,13 @@ export async function runOrdersPlace(argv: readonly string[]): Promise<number> {
     ["Fee", feeBps === null ? "read from the contract at the fill" : `${bpsPercent(feeBps)} of the proceeds, fixed into the order now`],
     ["Missed fills", "if the price crosses and comes back before anyone executes, the order converts back and keeps waiting"],
   ]);
-  out.line(ORDERS_NOT_AUDITED);
   const confirm = { prompting: !yes && !out.json && canPrompt(), yes, what: `This places a limit order selling ${sold.symbol}.`, expected: "place" };
   const r = await runFlow(out, ctx, signer, txs, confirm, ORDER_ABIS);
   const reason = explainRefusal(out, r);
   out.result("orders place", {
     chainId: ctx.chainId,
     txs: txs.map((t) => t.tx),
-    result: { ...r, contract: address, poolId: pool.poolId, zeroForOne, sell: sold.symbol, amountIn, tip, tickLower: snap.tickLower, tickUpper: snap.tickUpper, currentTick: state.tick, feeBps, notice: ORDERS_NOT_AUDITED, reason },
+    result: { ...r, contract: address, poolId: pool.poolId, zeroForOne, sell: sold.symbol, amountIn, tip, tickLower: snap.tickLower, tickUpper: snap.tickUpper, currentTick: state.tick, feeBps, reason },
   });
   return flowExit(r);
 }
@@ -482,14 +479,13 @@ export async function runDcaCreate(argv: readonly string[]): Promise<number> {
     ["Fee", feeBps === null ? "read from the contract" : `${bpsPercent(feeBps)} of each slice's output, fixed into the plan now`],
     ["Recipient", recipient],
   ]);
-  out.line(ORDERS_NOT_AUDITED);
   const confirm = { prompting: !yes && !out.json && canPrompt(), yes, what: `This creates a DCA plan selling ${sold.symbol}.`, expected: "create" };
   const r = await runFlow(out, ctx, signer, txs, confirm, DCA_ABIS);
   const reason = explainRefusal(out, r);
   out.result("dca create", {
     chainId: ctx.chainId,
     txs: txs.map((t) => t.tx),
-    result: { ...r, contract: address, poolId: pool.poolId, zeroForOne, sell: sold.symbol, amountPerSlice, tipPerSlice, slices, interval, startAt, deadline, minPriceX96, escrow, recipient, feeBps, notice: ORDERS_NOT_AUDITED, reason },
+    result: { ...r, contract: address, poolId: pool.poolId, zeroForOne, sell: sold.symbol, amountPerSlice, tipPerSlice, slices, interval, startAt, deadline, minPriceX96, escrow, recipient, feeBps, reason },
   });
   return flowExit(r);
 }

@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { commandTree } from "../src/commands/completion.js";
 import {
-  VAULT_NOT_AUDITED,
   VAULT_SPECS,
   rebalanceWords,
   runVault,
@@ -182,14 +181,14 @@ describe("gullycore vault list / info / pools", () => {
 describe("gullycore vault create", () => {
   const create = (...more: string[]): string[] => ["--pool", ORACLE_POOL_ID, ...chainApi(), "--dry-run", "--from", SENDER, ...more];
 
-  it("dry run: the fee from the factory, the fixed settings, both notices, simulated, nothing sent", async () => {
+  it("dry run: the fee from the factory, the fixed settings, the frozen notice, no audit line, simulated, nothing sent", async () => {
     const r = await capture(() => runVaultCreate(create("--salt", `0x${"ab".repeat(32)}`)));
     expect(r.code).toBe(0);
     expect(r.stdout).toMatch(/Creation fee\s+0\.001 ETH/);
     expect(r.stdout).toMatch(/Vault address\s+0x3000000000000000000000000000000000000003/);
     expect(r.stdout).toMatch(/Main range\s+1020 ticks \(about 10\.\d%\) each side/);
     expect(r.stdout).toContain("cannot be changed afterwards");
-    expect(r.stdout.split(VAULT_NOT_AUDITED)).toHaveLength(2);
+    expect(r.stdout).not.toMatch(/not audited/i);
     expect(r.stdout).toContain("Simulated createVault");
     expect(rpc.sent).toHaveLength(0);
   });
@@ -199,7 +198,7 @@ describe("gullycore vault create", () => {
     expect(doc.tx.to).toBe(FACTORY);
     expect(doc.tx.value).toBe((10n ** 15n).toString());
     expect(doc.result.config).toEqual(defaultVaultConfig(60, 0));
-    expect(doc.result).toMatchObject({ frozen: true, notice: VAULT_NOT_AUDITED, poolId: ORACLE_POOL_ID, predictedVault: VAULT });
+    expect(doc.result).toMatchObject({ frozen: true, poolId: ORACLE_POOL_ID, predictedVault: VAULT });
     const call = decodeFunctionData({ abi: VAULT_FACTORY_ABI, data: doc.tx.data });
     expect(call.functionName).toBe("createVault");
   });
@@ -254,7 +253,7 @@ describe("gullycore vault create", () => {
 describe("gullycore vault deposit / withdraw", () => {
   const dry = ["--dry-run", "--from", SENDER];
 
-  it("the first deposit: exact approvals to the vault, depositInitial, the notice once", async () => {
+  it("the first deposit: exact approvals to the vault, depositInitial, no audit line", async () => {
     stockVault({ supply: 0n, total0: 0n, total1: 0n });
     stockChain(rpc, { allowance: 0n });
     const r = await capture(() => runVaultDeposit([VAULT, "--amount0", "1", "--amount1", "4", ...chain(), ...dry, "--json"]));
@@ -263,9 +262,10 @@ describe("gullycore vault deposit / withdraw", () => {
     expect(doc.txs).toHaveLength(3);
     expect(doc.txs.slice(0, 2).map((t: { to: string }) => t.to)).toEqual([TOKEN_A, TOKEN_B]);
     expect(decodeFunctionData({ abi: MANAGED_VAULT_ABI, data: doc.txs[2].data }).functionName).toBe("depositInitial");
-    expect(doc.result).toMatchObject({ initial: true, notice: VAULT_NOT_AUDITED });
+    expect(doc.result).toMatchObject({ initial: true });
+    expect(doc.result.notice).toBeUndefined();
     const text = await capture(() => runVaultDeposit([VAULT, "--amount0", "1", "--amount1", "4", ...chain(), ...dry]));
-    expect(text.stdout.split(VAULT_NOT_AUDITED)).toHaveLength(2);
+    expect(text.stdout).not.toMatch(/not audited/i);
     expect(text.stdout).toContain("sets the share price");
     expect(rpc.sent).toHaveLength(0);
   });
@@ -299,7 +299,6 @@ describe("gullycore vault deposit / withdraw", () => {
     const text = await capture(() => runVaultWithdraw([VAULT, "--percent", "50", ...chain(), ...dry]));
     expect(text.stdout).toMatch(/Receive AAA\s+about 2\.5, at least/);
     expect(text.stdout).toContain("Simulated withdraw");
-    expect(text.stdout).not.toContain(VAULT_NOT_AUDITED);
   });
 
   it("withdraw: one way of saying how much, never more than is held, never from nothing", async () => {

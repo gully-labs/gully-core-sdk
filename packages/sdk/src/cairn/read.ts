@@ -6,7 +6,7 @@
  * with a reason, never a number. `readFeedFlagged` is for display and monitoring only (it never reverts): never use
  * it to price anything that moves money.
  *
- * Beta: the contracts are not audited and every signer is run by Gully Labs today. Stock feeds are perp-implied.
+ * Beta: every signer is run by Gully Labs today. Stock feeds are perp-implied.
  */
 import { BaseError, ContractFunctionRevertedError, formatUnits, type Address, type PublicClient } from "viem";
 

@@ -71,8 +71,9 @@ describe("gullycore oracle: shape and words", () => {
     expect(ratioText(1.0120713)).toBe("1.01207");
     expect(ratioText(0)).toBe("not known");
   });
-  it("the Cairn line says beta, not audited, and who runs the signers", () => {
-    expect(CAIRN_LINE).toBe("Cairn is in beta and not audited. Signers are run by Gully Labs.");
+  it("the Cairn line says beta and who runs the signers, and nothing about audits", () => {
+    expect(CAIRN_LINE).toBe("Cairn is in beta. Signers are run by Gully Labs.");
+    expect(CAIRN_LINE).not.toMatch(/audit/i);
   });
 });
 

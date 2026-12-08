@@ -472,8 +472,7 @@ if (!r.ok) r.diagnostics;               // [{ sourceId: "GULLYCORE_INFINITY_CL",
 `@gullylabs/core-sdk/cairn` (from 0.5.0) has the address book and fail-closed reads for **Cairn** (Gully Oracle) on
 Kinetiq Elysium 99901: 4 crypto feeds (ETH, BTC, USDC, HYPE / USD) and 12 stock feeds. Mainnet only; reading is free.
 
-> **Beta, not audited, signers run by Gully Labs.** The feed contracts have not been audited and every signer is run
-> by Gully Labs today. Stock feeds are **perp-implied**: the price at which the stock's perpetual trades on
+> **Beta, signers run by Gully Labs.** Every signer is run by Gully Labs today. Stock feeds are **perp-implied**: the price at which the stock's perpetual trades on
 > Hyperliquid, not the stock's exchange price. It can differ from the exchange price, most of all when the stock
 > market is closed. Show the label next to the price.
 
@@ -506,8 +505,7 @@ The book is a copy of the deployment records and is checked against https://cair
 
 Gully Core also runs on Solana, **devnet only** (devnet SOL has no value). `@gullylabs/core-sdk/solana` (from 0.4.0)
 has the address book and a read client with the same names as the EVM side. It reads; it never signs or sends.
-From 0.4.1 it also covers the launch types, hosted launchpads, locks, airdrops and splits. Gully's Solana programs
-are **not audited**.
+From 0.4.1 it also covers the launch types, hosted launchpads, locks, airdrops and splits.
 
 ```ts
 import { requireDeployment, createSolanaRpc, listPools, listLaunches, readChainFeeTerms, GullyCoreSolanaRouterClient } from "@gullylabs/core-sdk/solana";

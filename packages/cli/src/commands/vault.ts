@@ -7,7 +7,7 @@
  * new one, deposits, withdraws pro rata, and sends the two permissionless upkeep calls. Approvals are exact and
  * go to the vault itself (it pulls the tokens; Permit2 is not involved).
  *
- * The vault contracts are not audited; `create` and `deposit` say so once. A vault's settings are frozen at
+ * A vault's settings are frozen at
  * creation: `create` prints them and says they cannot be changed afterwards.
  *
  * `create` pays the factory's creation fee and makes the sender the curator; the vault address is fixed by the
@@ -85,8 +85,6 @@ function vaultAddress(text: string | undefined, flag: string): Address {
   return getAddress(text);
 }
 
-/** Said once on `create` and `deposit`, and carried in their JSON as `notice`. */
-export const VAULT_NOT_AUDITED = "Vault contracts are not audited.";
 const FROZEN_LINE = "These settings are fixed when the vault is made and cannot be changed afterwards.";
 
 export const VAULT_LIST_SPEC: CommandSpec = {
@@ -503,7 +501,6 @@ export async function runVaultCreate(argv: readonly string[]): Promise<number> {
   out.line(ui.bold("Settings"));
   out.rows(settingsRows(config));
   out.line(FROZEN_LINE);
-  out.line(VAULT_NOT_AUDITED);
   const tx = { chainId: ctx.chainId, from: signer.address, to: built.to, data: built.data, value: built.value };
   const confirm = { prompting: !yes && !out.json && canPrompt(), yes, what: "This makes the vault and pays the creation fee. Its settings cannot be changed afterwards.", expected: "create" };
   const r = await runFlow(out, ctx, signer, [{ label: "createVault", tx }], confirm, CREATE_ABIS);
@@ -520,7 +517,7 @@ export async function runVaultCreate(argv: readonly string[]): Promise<number> {
   out.result("vault create", {
     chainId: ctx.chainId,
     tx,
-    result: { ...r, vault: created, predictedVault: predicted, poolId: pool.poolId, oraclePoolId: oracle.poolId, salt, config, creationFeeWei: fees.feeWei, creationFeeUsd: fee.usd, performanceFeeBps: fees.performanceFeeBps, frozen: true, notice: VAULT_NOT_AUDITED, reason },
+    result: { ...r, vault: created, predictedVault: predicted, poolId: pool.poolId, oraclePoolId: oracle.poolId, salt, config, creationFeeWei: fees.feeWei, creationFeeUsd: fee.usd, performanceFeeBps: fees.performanceFeeBps, frozen: true, reason },
   });
   return flowExit(r);
 }
@@ -607,11 +604,10 @@ export async function runVaultDeposit(argv: readonly string[]): Promise<number> 
     [`Deposit ${t1.symbol}`, initial ? `at most ${formatUnitsTrim(want1, t1.decimals)}` : `${formatUnitsTrim(want1, t1.decimals)}, at most ${formatUnitsTrim(max1, t1.decimals)}`],
     ["Shares", initial ? "the first deposit sets the share price and places the range" : shares.toString()],
   ]);
-  out.line(VAULT_NOT_AUDITED);
   const confirm = { prompting: !yes && !out.json && canPrompt(), yes, what: `This deposits into the ${t0.symbol}/${t1.symbol} vault.`, expected: "deposit" };
   const r = await runFlow(out, ctx, signer, txs, confirm, DEPOSIT_ABIS);
   const reason = explainRefusal(out, r);
-  out.result("vault deposit", { chainId: ctx.chainId, txs: txs.map((t) => t.tx), result: { ...r, vault, initial, shares, amount0: want0, amount1: want1, max0: initial ? want0 : max0, max1: initial ? want1 : max1, notice: VAULT_NOT_AUDITED, reason } });
+  out.result("vault deposit", { chainId: ctx.chainId, txs: txs.map((t) => t.tx), result: { ...r, vault, initial, shares, amount0: want0, amount1: want1, max0: initial ? want0 : max0, max1: initial ? want1 : max1, reason } });
   return flowExit(r);
 }
 

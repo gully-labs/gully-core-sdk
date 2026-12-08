@@ -10,7 +10,6 @@ import { commandTree } from "../src/commands/completion.js";
 import { LAUNCHPAD_SPECS, runLaunchpad, runLaunchpadClaim, runLaunchpadEarnings } from "../src/commands/launchpad.js";
 import {
   DCA_SPECS,
-  ORDERS_NOT_AUDITED,
   ORDERS_SPECS,
   parseDuration,
   runDca,
@@ -116,7 +115,7 @@ describe("gullycore orders", () => {
     const r = await capture(() => runOrdersPlace([POOL_ID, "--sell", TOKEN_A, "--amount", "2", "--price", "1.5", "--tip", "0.01", ...chainApi(), ...dry, "--json"]));
     expect(r.code).toBe(0);
     const doc = parse(r.stdout);
-    expect(doc.result.notice).toBe(ORDERS_NOT_AUDITED);
+    expect(doc.result.notice).toBeUndefined();
     expect(doc.result.zeroForOne).toBe(true);
     expect(Number(doc.result.tickLower)).toBeGreaterThan(0);
     expect(Number(doc.result.tickLower) % 60).toBe(0);
@@ -180,7 +179,7 @@ describe("gullycore dca", () => {
     expect(r.code).toBe(0);
     const doc = parse(r.stdout);
     expect(doc.result.escrow).toBe((4n * ETH).toString());
-    expect(doc.result.notice).toBe(ORDERS_NOT_AUDITED);
+    expect(doc.result.notice).toBeUndefined();
     expect(decodeFunctionData({ abi: erc20Abi, data: doc.txs[0].data })).toMatchObject({ functionName: "approve", args: [DCA, 4n * ETH] });
     const c = decodeFunctionData({ abi: DCA_ABI as never, data: doc.txs[1].data }) as { functionName: string; args: [{ slices: number; interval: number; minPriceX96: bigint; amountPerSlice: bigint }] };
     expect(c.functionName).toBe("create");

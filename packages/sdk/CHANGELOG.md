@@ -10,7 +10,7 @@ versions were never published.
   GullyCorePoolTwapOracle, 4 crypto feeds, 12 perp-implied stock feeds) and reads: `readFeed` (fail closed:
   `ok: false` with a reason for paused, stale, empty, not subscribed, bad answer or unreadable; `requireOpen` for
   stock feeds), `requireFeedPrice`, `readFeedFlagged` (display only), `readMarketState`, `readUpdateFee`,
-  `readAccessPrices`, `listFeeds`, `findFeed`. **Beta, not audited, signers run by Gully Labs.**
+  `readAccessPrices`, `listFeeds`, `findFeed`. **Beta, signers run by Gully Labs.**
 - **Router API on Kinetiq Elysium 99901** (Core train 6, live 2026-12-06): `GULLYCORE_ROUTER_CHAINS` /
   `routerChainMode` list the served chains and how they fill (99901, 485590 and 6714: Gully Core pools only; Base,
   BNB, Robinhood: Gully Core pools plus other venues). `GullyCoreRouterClient.tryQuote` returns
@@ -27,7 +27,7 @@ EVM address book is unchanged.
 
 - **Three new programs in the Solana address book** (devnet, deployed 2026-11-29, upgrade authority = the Squads
   vault): `programs.lock`, `programs.airdrop`, `programs.split`, plus `kitSettings` (the Squads-owned caps for hosted
-  launchpads). They are new and **not audited**.
+  launchpads).
 - **Launch types**: `SOLANA_LAUNCH_TYPES` (Custom, FairLaunch, AntiSniperAggressive, Stealth, NoTax, Standard: one
   list for EVM and Solana), `SOLANA_LAUNCH_LIMITS`, `getSolanaLaunchType`, `solanaLaunchTypeName`. `decodeLaunch` now
   also returns `launchType`, `launchpad` (null on Gully terms), the hosted launchpad's shares, `airdropTokens` and the
