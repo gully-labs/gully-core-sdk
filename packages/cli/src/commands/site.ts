@@ -370,13 +370,15 @@ async function showSite(out: Output, ctx: ChainContext, pad: Address): Promise<P
   return rec;
 }
 
-export async function runSite(argv: readonly string[]): Promise<number> {
+/** `names` lets another command (`gullycore launchpad`) run these under its own names: `launchpad register`. */
+export async function runSite(argv: readonly string[], names: Readonly<Record<string, string>> = {}): Promise<number> {
   const [sub, ...rest] = argv;
   if (sub === undefined || sub === "--help" || sub === "-h" || !["create", "edit", "show"].includes(sub)) {
     process.stdout.write(`${helpText(SITE_SPEC)}\n`);
     return sub === undefined || sub.startsWith("-") ? 0 : 1;
   }
-  const cmd = parseCommand(rest, { ...SITE_SPEC, name: `site ${sub}` });
+  const cmdName = names[sub] ?? `site ${sub}`;
+  const cmd = parseCommand(rest, { ...SITE_SPEC, name: cmdName });
   const out = cmd.out;
   if (cmd.help) {
     out.line(helpText(SITE_SPEC));
@@ -397,7 +399,7 @@ export async function runSite(argv: readonly string[]): Promise<number> {
     const target = cmd.args.positionals[0];
     if (target === undefined || !isAddress(target)) throw new UserError("gullycore site show <address>");
     const rec = await showSite(out, ctx, getAddress(target));
-    out.result("site show", { chainId: ctx.chainId, result: { ...rec, terms: padTermsOf(rec), url: siteUrl(ctx, rec.address) } });
+    out.result(cmdName, { chainId: ctx.chainId, result: { ...rec, terms: padTermsOf(rec), url: siteUrl(ctx, rec.address) } });
     return 0;
   }
 
@@ -447,7 +449,7 @@ export async function runSite(argv: readonly string[]): Promise<number> {
       out.line("");
       readBack = await showSite(out, ctx, prepared.predicted);
     }
-    out.result("site create", {
+    out.result(cmdName, {
       chainId: ctx.chainId,
       mode: mode.kind,
       tx,
@@ -504,7 +506,7 @@ export async function runSite(argv: readonly string[]): Promise<number> {
   }
   if (txs.length === 0) {
     out.line("Nothing to change: the flags match what is on chain.");
-    out.result("site edit", { chainId: ctx.chainId, result: { site: pad, changes: [] } });
+    out.result(cmdName, { chainId: ctx.chainId, result: { site: pad, changes: [] } });
     return 0;
   }
   out.line(ui.bold("Review"));
@@ -513,7 +515,7 @@ export async function runSite(argv: readonly string[]): Promise<number> {
   const r = await runFlow(out, ctx, signer, txs, { prompting, yes, what: `This updates "${rec.name}".`, expected: rec.name }, abis);
   let readBack: unknown = null;
   if (r.ok && r.sent.length > 0) readBack = await showSite(out, ctx, pad);
-  out.result("site edit", { chainId: ctx.chainId, mode: mode.kind, txs: txs.map((t) => ({ label: t.label, ...t.tx })), simulations: r.simulations, result: { site: pad, sent: r.sent, readBack } });
+  out.result(cmdName, { chainId: ctx.chainId, mode: mode.kind, txs: txs.map((t) => ({ label: t.label, ...t.tx })), simulations: r.simulations, result: { site: pad, sent: r.sent, readBack } });
   return flowExit(r);
 }
 

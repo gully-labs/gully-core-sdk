@@ -12,8 +12,10 @@ import { DOCTOR_SPEC } from "./doctor.js";
 import { SOLANA_SPEC, SOLANA_SUBCOMMANDS } from "./solana.js";
 import { CHAIN_LIST_SPEC, CHAIN_STATUS_SPEC, FEES_SPEC, TOKENS_INFO_SPEC, TOKENS_LIST_SPEC } from "./info.js";
 import { LAUNCH_SPEC } from "./launch.js";
+import { LAUNCHPAD_CLAIM_SPEC, LAUNCHPAD_EARNINGS_SPEC, LAUNCHPAD_REGISTER_SPEC, LAUNCHPAD_SETTINGS_SPEC, LAUNCHPAD_SHOW_SPEC } from "./launchpad.js";
 import { LIQUIDITY_ADD_SPEC, LIQUIDITY_REMOVE_SPEC } from "./liquidity.js";
 import { NEW_FLAGS } from "./new.js";
+import { DCA_CANCEL_SPEC, DCA_CREATE_SPEC, DCA_LIST_SPEC, ORDERS_CANCEL_SPEC, ORDERS_LIST_SPEC, ORDERS_PLACE_SPEC, ORDERS_WITHDRAW_SPEC } from "./orders.js";
 import { ORACLE_FEEDS_SPEC, ORACLE_POOL_SPEC, ORACLE_READ_SPEC } from "./oracle.js";
 import { POOL_CREATE_SPEC, POOL_INFO_SPEC, POOL_LIST_SPEC } from "./pool.js";
 import { ROUTER_QUOTE_SPEC, ROUTER_SWAP_SPEC, ROUTER_VENUES_SPEC } from "./router.js";
@@ -63,6 +65,9 @@ export function commandTree(): Readonly<Record<string, Node>> {
     pool: group({ list: POOL_LIST_SPEC, info: POOL_INFO_SPEC, create: POOL_CREATE_SPEC }),
     liquidity: group({ add: LIQUIDITY_ADD_SPEC, remove: LIQUIDITY_REMOVE_SPEC }),
     vault: group({ list: VAULT_LIST_SPEC, info: VAULT_INFO_SPEC, pools: VAULT_POOLS_SPEC, create: VAULT_CREATE_SPEC, deposit: VAULT_DEPOSIT_SPEC, withdraw: VAULT_WITHDRAW_SPEC, harvest: VAULT_HARVEST_SPEC, rebalance: VAULT_REBALANCE_SPEC }),
+    launchpad: group({ register: LAUNCHPAD_REGISTER_SPEC, settings: LAUNCHPAD_SETTINGS_SPEC, show: LAUNCHPAD_SHOW_SPEC, earnings: LAUNCHPAD_EARNINGS_SPEC, claim: LAUNCHPAD_CLAIM_SPEC }),
+    orders: group({ place: ORDERS_PLACE_SPEC, list: ORDERS_LIST_SPEC, cancel: ORDERS_CANCEL_SPEC, withdraw: ORDERS_WITHDRAW_SPEC }),
+    dca: group({ create: DCA_CREATE_SPEC, list: DCA_LIST_SPEC, cancel: DCA_CANCEL_SPEC }),
     router: group({ venues: ROUTER_VENUES_SPEC, quote: ROUTER_QUOTE_SPEC, swap: ROUTER_SWAP_SPEC }),
     stocks: group({ list: STOCKS_LIST_SPEC, quote: STOCKS_QUOTE_SPEC, venues: STOCKS_VENUES_SPEC, swap: STOCKS_SWAP_SPEC }),
     oracle: group({ feeds: ORACLE_FEEDS_SPEC, read: ORACLE_READ_SPEC, pool: ORACLE_POOL_SPEC }),

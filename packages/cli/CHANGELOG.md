@@ -1,5 +1,28 @@
 # Changelog — `@gullylabs/core-cli`
 
+## 0.7.0 (2026-12-08)
+
+- **`--json` on every command.** Every command, help screen, version, usage mistake and error prints exactly
+  one `gullycore.cli/1` document on stdout (`result.help` for help; `ok: false` with
+  `error: { message, hint, exitCode }` on a failure, `exitCode` equal to the process exit code). A group
+  named alone (`gullycore vault --json`) is a usage failure carrying its help. Exit codes are listed in
+  `gullycore --help` and below.
+- **`--safe-batch <file>`** on every command that writes, settings and owner-only calls included: the steps
+  are simulated from the Safe (`--safe <address>`, default the chain's governance Safe) and written as one Safe
+  Transaction Builder file with the chain id, the Safe and the Builder's checksum. Nothing is signed or sent.
+- **`gullycore router venues | quote | swap`**: the Router API's venues and the fee on each (0% on Gully Core
+  pools, 0.15% at any other venue); `quote` and `swap` are `swap quote` / `swap exec` on the routed path.
+- **`gullycore stocks list | quote | venues | swap`**: tokenised stocks priced against a fair price. Quote only on
+  every mainnet; `swap` is refused anywhere but Gully Chain Testnet.
+- **`gullycore oracle feeds | read | pool`**: Cairn feeds on Kinetiq Elysium (beta, not audited) and a pool's
+  average price from its oracle hook. A stale, paused or empty feed exits 1 and is never shown as a price.
+- **`gullycore orders place | list | cancel | withdraw`** and **`gullycore dca create | list | cancel`**: limit
+  orders and DCA plans on the chains whose record names the contracts. Exact approvals to the contract; the
+  level is snapped away from the price; the DCA price bound defaults to 5% under the price now. Not audited.
+- **`gullycore launchpad register | settings | show | earnings | claim`**: a hosted Launchpad end to end;
+  `earnings` reads what an address can withdraw from launches, `claim` withdraws it, one call per balance.
+- 0.6.0 was never published, so 0.7.0 carries everything it lists below.
+
 ## 0.6.0 (2026-12-08)
 
 - **`gullycore vault pools`**: the pools that can host a vault. A vault places its range from a price oracle's

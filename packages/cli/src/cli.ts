@@ -23,9 +23,11 @@ import { runDoctor } from "./commands/doctor.js";
 import { runChain, runFees, runTokens } from "./commands/info.js";
 import { runInit } from "./commands/init.js";
 import { runLaunch } from "./commands/launch.js";
+import { runLaunchpad } from "./commands/launchpad.js";
 import { runLiquidity } from "./commands/liquidity.js";
 import { runNew } from "./commands/new.js";
 import { runOracle } from "./commands/oracle.js";
+import { runDca, runOrders } from "./commands/orders.js";
 import { runPool } from "./commands/pool.js";
 import { runRouter } from "./commands/router.js";
 import { runSite } from "./commands/site.js";
@@ -50,6 +52,9 @@ const COMMANDS = [
   ["pool", "list pools, read one, open a new one"],
   ["liquidity", "add to or remove from a CL or Bin pool"],
   ["launch", "launch a token on a locked pool with the launch kit, priced by its opening market cap"],
+  ["orders", "limit orders: place a sell at a price level, list, cancel, withdraw a fill"],
+  ["dca", "DCA plans: buy or sell in equal slices on a schedule, list, cancel"],
+  ["launchpad", "a hosted Launchpad: register, settings, show, what it earned, claim the fees"],
   ["vault", "managed vaults: list, read, pools that can host one, create, deposit, withdraw, harvest, rebalance"],
   ["lock", "lock tokens or a CL position, vest, check, claim"],
   ["fees", "what Gully charges, read from the chain: the flat 0.30% for outside builders"],
@@ -157,6 +162,12 @@ export async function dispatch(argv: readonly string[]): Promise<number> {
       return runConfig(rest);
     case "doctor":
       return runDoctor(rest);
+    case "launchpad":
+      return runLaunchpad(rest);
+    case "orders":
+      return runOrders(rest);
+    case "dca":
+      return runDca(rest);
     case "site":
       return runSite(rest);
     case "airdrop":
