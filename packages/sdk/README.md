@@ -98,7 +98,9 @@ const errors = launch.issues.filter((i) => i.severity === "error");
 if (errors.length > 0) throw new Error(errors.map((i) => `${i.field}: ${i.message}`).join("\n"));
 await send(launch);
 
-// Create a Launchpad or DEX. An outside pad pays Gully a flat 0.30% of every trade and nothing else.
+// Create a Launchpad or DEX. An outside pad pays Gully one fee on every trade and nothing else:
+// 0.125% on pools created before 1 March 2027 (kept by those pools), 0.30% on pools created after.
+// The numbers and the date are BUILDER_POOL_RULES; builderFeeRuleSentence() prints the rule.
 const terms: PadTerms = {
   integrator: feeWallet, integratorBps: 500, integratorLaunchFeeWei: 0n,
   allowedPresets: [], allowedBinShapes: [], restrictQuotes: false, active: true,
@@ -516,7 +518,7 @@ const d = requireDeployment("devnet");                 // there is no Solana mai
 const rpc = createSolanaRpc({ url: d.rpc });            // one request in flight; waits out 429s
 const pools = await listPools(rpc, d);                  // Gully CP-Swap pools
 const launches = await listLaunches(rpc, d);            // Gully Launch accounts, newest first
-const terms = await readChainFeeTerms(rpc, d);          // builderFeePips 3000 = 0.30%, as on every EVM chain
+const terms = await readChainFeeTerms(rpc, d);          // builderFeePips 3000 = 0.30% on Solana devnet
 const quote = await new GullyCoreSolanaRouterClient({ url: d.router.url }).quote({ tokenIn: d.wsol, tokenOut: mint, amountIn: 1_000_000n });
 
 // 0.4.1: launch types, hosted launchpads, locks, airdrops, splits

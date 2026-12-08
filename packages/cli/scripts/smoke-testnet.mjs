@@ -66,7 +66,7 @@ check("Anubis: every core contract holds code", anubis.doc?.result.contracts?.ev
 console.log(`     Anubis kit release ${anubis.doc?.result.kitRelease}, head ${anubis.doc?.result.headBlock}, API answering: ${anubis.doc?.result.apiAnswering}`);
 const anubisFees = run(["fees", "--chain", "anubis", "--json"]);
 console.log(`     Anubis builder fee ${anubisFees.doc?.result.builderFeePips}, kit ${anubisFees.doc?.result.kit?.release}\n     ${anubisFees.doc?.result.sentence}`);
-check("Anubis: the flat 0.30% is in force and the controller is the book's", anubisFees.doc?.result.flatBuilderFeeInForce === true && anubisFees.doc?.result.controllers.cl?.toLowerCase() === anubisFees.doc?.result.controllers.addressBook.toLowerCase());
+check("Anubis: the builder fee the rule gives a new pool today is in force and the controller is the book's", anubisFees.doc?.result.flatBuilderFeeInForce === true && anubisFees.doc?.result.controllers.cl?.toLowerCase() === anubisFees.doc?.result.controllers.addressBook.toLowerCase());
 run(["tokens", "list", "--chain", "anubis", "--json"]);
 const anubisPools = run(["pool", "list", "--chain", "anubis", "--from-chain", "--json"], null);
 console.log(`     Anubis pools via logs: exit ${anubisPools.status}, ${anubisPools.doc?.result?.total ?? anubisPools.doc?.error?.message}`);
@@ -80,7 +80,7 @@ console.log(`     builder fee in force: ${fees.doc?.result.builderFeePips}, kit 
 const liveController = fees.doc?.result.controllers.cl?.toLowerCase();
 console.log(`     controller ${liveController}${liveController === fees.doc?.result.controllers.addressBook.toLowerCase() ? " (the book's)" : ` (the book says ${fees.doc?.result.controllers.addressBook})`}`);
 check("both pool managers name the same controller", liveController !== undefined && liveController === fees.doc?.result.controllers.bin?.toLowerCase());
-check("the flat fee is what the rule says, or absent", [null, 3000].includes(fees.doc?.result.builderFeePips ?? null), fees.doc?.result.builderFeePips);
+check("the builder fee is the founding or the standard rate, or absent", [null, 1250, 3000].includes(fees.doc?.result.builderFeePips ?? null), fees.doc?.result.builderFeePips);
 
 run(["tokens", "list", ...CHAIN, "--json"]);
 run(["tokens", "info", "WETH", ...CHAIN, "--json"]);
@@ -160,7 +160,7 @@ const LAUNCH = ["launch", ...CHAIN, "--name", "Smoke", "--symbol", "SMK", "--mar
 const launch = run(LAUNCH, null);
 console.log(`     launch dry run exit ${launch.status}: ${JSON.stringify(launch.doc?.simulation ?? launch.doc?.error)}`);
 check("launch: the kit's fixed 1,000,000,000 supply", launch.doc?.result?.totalSupply === (10n ** 27n).toString(), launch.doc?.result?.totalSupply);
-/* Release 3, no Launchpad: outside terms, so Gully takes no share of the pool fee, only the flat 0.30%. */
+/* Release 3, no Launchpad: outside terms, so Gully takes no share of the pool fee, only the builder fee. */
 check("launch: outside terms take no protocol share", launch.doc?.result?.fees.lp.protocolBps === 0, launch.doc?.result?.fees.lp.protocolBps);
 check("launch simulates on the live kit", launch.doc?.simulation?.ok === true);
 

@@ -511,7 +511,7 @@ export interface PadTerms {
   readonly taxIntegratorBps?: number;
   /**
    * The pad's own half of Gully terms (release 3). It does nothing unless the Gully Safe has also designated
-   * the pad, and an outside builder leaves it off: the pad then pays the flat 0.30% and nothing else.
+   * the pad, and an outside builder leaves it off: the pad then pays the builder fee (`BUILDER_POOL_RULES`) and nothing else.
    */
   readonly gullyTerms?: boolean;
 }

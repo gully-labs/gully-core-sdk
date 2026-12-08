@@ -6,6 +6,12 @@ import {
   GULLY_LAUNCH_RULES,
   PRESET_PARAMS,
   TOTAL_FEE_CHOICES_BPS,
+  builderFeeCutoffLabel,
+  builderFeePipsForPoolCreatedAt,
+  builderFeePipsNow,
+  builderFeeRuleInline,
+  builderFeeRuleSentence,
+  builderFeeRuleShort,
   builderPoolFees,
   centiBpsPercentText,
   isTotalFeeChoice,
@@ -87,14 +93,50 @@ describe("Gully Core launch rules", () => {
 });
 
 describe("builder and partner pools", () => {
-  it("Gully takes 0.30% by default, under the core's 0.40% cap; kit launches carry none", () => {
-    expect(BUILDER_POOL_RULES.PROTOCOL_FEE_PIPS).toBe(3_000);
+  it("the founding rate is 0.125% for pools created before 1 March 2027 00:00 UTC, the standard rate 0.30% after", () => {
+    expect(BUILDER_POOL_RULES.FOUNDING_FEE_PIPS).toBe(1_250);
+    expect(BUILDER_POOL_RULES.STANDARD_FEE_PIPS).toBe(3_000);
+    expect(BUILDER_POOL_RULES.FOUNDING_CUTOFF).toBe("2027-03-01T00:00:00Z");
+    expect(BUILDER_POOL_RULES.FOUNDING_CUTOFF_SECONDS).toBe(Date.parse(BUILDER_POOL_RULES.FOUNDING_CUTOFF) / 1000);
+    const cutoff = BUILDER_POOL_RULES.FOUNDING_CUTOFF_SECONDS;
+    expect(builderFeePipsForPoolCreatedAt(Date.parse("2026-12-08T00:00:00Z") / 1000)).toBe(1_250);
+    expect(builderFeePipsForPoolCreatedAt(cutoff - 1)).toBe(1_250);
+    expect(builderFeePipsForPoolCreatedAt(cutoff)).toBe(3_000);
+    expect(builderFeePipsForPoolCreatedAt(BigInt(cutoff + 86_400))).toBe(3_000);
+    expect(() => builderFeePipsForPoolCreatedAt(-1)).toThrow(/unix seconds/);
+    expect(builderFeePipsNow(Date.parse("2027-02-28T23:59:59Z"))).toBe(1_250);
+    expect(builderFeePipsNow(Date.parse("2027-03-01T00:00:00Z"))).toBe(3_000);
+  });
+
+  it("says the rule in words, from the numbers", () => {
+    expect(builderFeeCutoffLabel()).toBe("1 March 2027");
+    expect(builderFeeRuleShort()).toBe("0.125% for pools created before 1 March 2027, 0.30% after");
+    expect(builderFeeRuleSentence()).toBe("0.125% for pools created before 1 March 2027, 0.30% after. Nothing else.");
+    expect(builderFeeRuleInline()).toBe("0.125% of every trade on pools created before 1 March 2027, and 0.30% on pools created after");
+  });
+
+  it("percent text: two decimals, a third only when it is not zero", () => {
+    expect(pipsPercentText(1_250)).toBe("0.125%");
+    expect(pipsPercentText(3_000)).toBe("0.30%");
+    expect(pipsPercentText(4_000)).toBe("0.40%");
+    expect(pipsPercentText(5_000)).toBe("0.50%");
+    expect(pipsPercentText(10_000)).toBe("1.00%");
+    expect(pipsPercentText(0)).toBe("0.00%");
+  });
+
+  it("the old name is the standard rate, under the core's 0.40% cap; kit launches carry none", () => {
+    expect(BUILDER_POOL_RULES.PROTOCOL_FEE_PIPS).toBe(BUILDER_POOL_RULES.STANDARD_FEE_PIPS);
     expect(BUILDER_POOL_RULES.PROTOCOL_FEE_PIPS).toBeLessThanOrEqual(BUILDER_POOL_RULES.MAX_PROTOCOL_FEE_PIPS);
     expect(BUILDER_POOL_RULES.KIT_LAUNCH_PROTOCOL_FEE_PIPS).toBe(0);
   });
 
-  it("the builder's fee sits on top: a 0.25% pool costs a trader 0.30% + 0.25% less their product", () => {
-    const v = builderPoolFees({ lpFeePips: 2_500 });
+  it("the builder's fee sits on top: a 0.25% pool created after the cutoff costs a trader 0.30% + 0.25% less their product", () => {
+    const founding = builderPoolFees({ lpFeePips: 2_500, poolCreatedAt: BUILDER_POOL_RULES.FOUNDING_CUTOFF_SECONDS - 1 });
+    expect(founding.protocolPips).toBe(1_250);
+    expect(founding.totalPips).toBe(1_250 + 2_500 - Math.floor((1_250 * 2_500) / 1_000_000));
+    /* left out, the pool is created now */
+    expect(builderPoolFees({ lpFeePips: 2_500 }).protocolPips).toBe(builderFeePipsNow());
+    const v = builderPoolFees({ lpFeePips: 2_500, poolCreatedAt: BUILDER_POOL_RULES.FOUNDING_CUTOFF_SECONDS });
     expect(v.protocolPips).toBe(3_000);
     expect(v.totalPips).toBe(3_000 + 2_500 - Math.floor((3_000 * 2_500) / 1_000_000));
     expect(v.lpPips).toBe(v.totalPips - 3_000);

@@ -744,7 +744,7 @@ const DEPLOYMENTS_TABLE = {
   /* Gully Chain Testnet (485590, an Arbitrum Orbit L3 on Arbitrum Sepolia). Gully Core release 3, deployed
      2026-11-06 (record: the public deployment record,
      65 contracts source-verified). Per-tenant launch terms and fee controller V5: an outside Launchpad pays
-     Gully a flat 0.30% and nothing else. A contract that is not deployed here is `null`. Releases 2 and 1 of
+     Gully the builder fee (fees/gully.ts `BUILDER_POOL_RULES`) and nothing else. A contract that is not deployed here is `null`. Releases 2 and 1 of
      the launch kit are in `launchpadV2Retired`: their launches and Launchpads keep working and stay served,
      kre8 keeps launching through release 2, and nothing new in this app is created through them.
 

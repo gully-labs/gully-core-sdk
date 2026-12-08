@@ -53,7 +53,7 @@ describe("--lp-protocol", () => {
 });
 
 describe("a release 3 kit on outside terms", () => {
-  /* reads.ts restates the share as 0 and pins both bounds there: Gully takes the flat 0.30% and no share. */
+  /* reads.ts restates the share as 0 and pins both bounds there: Gully takes the builder fee of the pool and no share. */
   const outside = { ...(release2 as object), rules: { minTradeFeePips: 10_000, protocolTradeShareBps: 0, launchTotalSupply: 10n ** 27n } } as never;
   it("plans no protocol share, and refuses one", () => {
     expect(launchTerms(outside, input).lpProtocolBps).toBe(0);

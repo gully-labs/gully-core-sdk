@@ -4,13 +4,15 @@
  *
  * `create` opens a CL or Bin pool on the shared core through a position manager's `initializePool`. It shows
  * the protocol fee the installed controller gives the new pool, read from the chain, beside the LP fee the
- * creator picks. An outside builder's pool pays Gully the flat 0.30% once fee controller V5 is live; where
- * it is not, the chain's own figure is what is shown.
+ * creator picks. An outside builder's pool pays Gully the builder fee once fee controller V5 is live (the
+ * founding rate for a pool created before the cutoff, the standard rate after: the SDK's `BUILDER_POOL_RULES`);
+ * where it is not, the chain's own figure is what is shown.
  */
 
 import {
-  BUILDER_POOL_RULES,
   DYNAMIC_FEE_FLAG,
+  builderFeePipsNow,
+  builderFeeRuleShort,
   NATIVE_CURRENCY,
   createBinPoolKey,
   createCLPoolKey,
@@ -237,7 +239,8 @@ export async function runPoolCreate(argv: readonly string[]): Promise<number> {
 
   const controller = await readController(ctx, manager);
   const newPoolFee = await readFeeForNewPool(ctx, controller, key);
-  const ruleFee = encodeProtocolFee({ zeroForOne: BUILDER_POOL_RULES.PROTOCOL_FEE_PIPS, oneForZero: BUILDER_POOL_RULES.PROTOCOL_FEE_PIPS });
+  const rulePips = builderFeePipsNow();
+  const ruleFee = encodeProtocolFee({ zeroForOne: rulePips, oneForZero: rulePips });
   out.line(ui.bold("Review"));
   out.rows([
     ["Pool", `${token0.symbol}/${token1.symbol} ${kind}`],
@@ -248,7 +251,7 @@ export async function runPoolCreate(argv: readonly string[]): Promise<number> {
     ["Hook", hookFlag ?? "none"],
     ["Permanent", "the pair, the fee setting and the hook are the pool's identity and cannot change"],
   ]);
-  if (newPoolFee !== null && newPoolFee !== ruleFee) out.line(ui.muted("The flat 0.30% for outside builders starts when fee controller V5 is live on this chain: gullycore fees shows what it charges today."));
+  if (newPoolFee !== null && newPoolFee !== ruleFee) out.line(ui.muted(`The rule for outside builders is ${builderFeeRuleShort()}. This chain's fee controller answers something else for this pool: gullycore fees shows what it charges today.`));
 
   const tx = { chainId: ctx.chainId, from: signer.address, to: positionManager, data: call, value: 0n };
   const confirm = { prompting: !yes && !out.json && canPrompt(), yes, what: "This opens the pool at this price. Its first price cannot be set again.", expected: `${token0.symbol}/${token1.symbol}` };

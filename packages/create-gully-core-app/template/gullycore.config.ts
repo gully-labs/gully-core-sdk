@@ -235,7 +235,7 @@ export default defineGullyCoreDex({
   launch: {
     integratorBps: 0,
     integratorLaunchFeeWei: '0',
-    defaultProtocolBps: 0, /* release 3: an outside launch restates exactly 0; Gully takes the flat 0.30% on the pool instead */
+    defaultProtocolBps: 0, /* release 3: an outside launch restates exactly 0; Gully takes the builder fee on the pool instead (BUILDER_POOL_RULES in the SDK) */
 
     /* MARKET-CAP-FIRST. The wizard asks for an opening market cap, not a price:
        a price field for a 1e9-supply token is "0.000000005", and one zero out is

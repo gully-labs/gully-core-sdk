@@ -21,7 +21,7 @@ gullycore chain list                                  # where Gully Core runs
 gullycore doctor --chain gully-testnet                # RPCs, contract clock, address book, USD source
 gullycore swap quote --in ETH --out 0x3De9Cbf8E013897c4CAc6C0dc523abf965372358 --amount 0.001 --chain gully-testnet
 gullycore pool list --chain gully-testnet --json
-gullycore fees --chain gully-testnet                  # the flat 0.30% rule beside what the chain charges
+gullycore fees --chain gully-testnet                  # the builder fee rule beside what the chain charges
 gullycore launch --chain gully-testnet                # step-by-step launch, priced by its opening market cap
 gullycore site create --chain gully-testnet           # a hosted Launchpad, DEX, or both
 ```
@@ -34,7 +34,7 @@ gullycore site create --chain gully-testnet           # a hosted Launchpad, DEX,
 | `gullycore launch` | a launch-kit launch: opening market cap, protection, creator tax, listing, review, sign |
 | `gullycore vault list \| info \| pools \| create \| deposit \| withdraw \| harvest \| rebalance` | managed vaults: read the factory's vaults and the pools that can host one, make one on a CL pool with a price oracle (you become curator; the settings are fixed for good), deposit with exact approvals, withdraw pro rata, and send the two upkeep calls anyone may send. The vault contracts are not audited |
 | `gullycore lock`, `lock position \| status \| claim` | a time lock, cliff-and-linear vesting, a CL position lock; read and claim |
-| `gullycore fees` | fee controllers, the flat builder fee, the kit release, one pool's fees, read from the chain beside the rule |
+| `gullycore fees` | fee controllers, the builder fee a new pool gets (0.125% for pools created before 1 March 2027, 0.30% after), the kit release, one pool's fees, read from the chain beside the rule |
 | `gullycore tokens list \| info` | the address book's tokens (`--all` adds what the API indexed), a token, a balance |
 | `gullycore chain list \| status` | where Gully Core runs, and one chain live |
 | `gullycore solana info \| launch-types \| launches \| launchpads \| locks \| airdrops \| splits` | Gully Core on Solana devnet, read only: the five programs, the Squads, fees read from the chain, launch types, hosted launchpads, locks, airdrops, splits. The Solana programs are not audited |

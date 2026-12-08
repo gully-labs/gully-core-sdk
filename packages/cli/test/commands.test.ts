@@ -186,21 +186,31 @@ describe("gullycore fees", () => {
     rpc.on(kit, LAUNCHPAD_KIT_V2_RULES_ABI, "PROTOCOL_TRADE_SHARE_BPS", 5_000);
     rpc.on(kit, LAUNCHPAD_KIT_V2_RULES_ABI, "LAUNCH_TOTAL_SUPPLY", 10n ** 27n);
   });
-  it("says the flat fee is not in force when the controller has no builderFee()", async () => {
+  it("says the builder fee is not in force when the controller has no builderFee()", async () => {
     const r = await capture(() => runFees([...chain(), "--json"]));
     const d = parse(r.stdout).result;
     expect(d.builderFeePips).toBeNull();
     expect(d.flatBuilderFeeInForce).toBe(false);
-    expect(d.rulePips).toBe(3000);
+    /* the rule for a pool created today: the founding rate before the cutoff, the standard rate from it */
+    expect(d.rulePips).toBe((await import("@gullylabs/core-sdk")).builderFeePipsNow());
+    expect(d.foundingPips).toBe(1250);
+    expect(d.standardPips).toBe(3000);
+    expect(d.foundingCutoff).toBe("2027-03-01T00:00:00Z");
+    expect(d.ruleSentence).toBe("0.125% for pools created before 1 March 2027, 0.30% after. Nothing else.");
     expect(d.capPips).toBe(4000);
     expect(d.sentence).toMatch(/starts with release 3/);
   });
-  it("reports the controller's flat fee when it has one", async () => {
-    const { BUILDER_FEE_ABI } = await import("@gullylabs/core-sdk");
-    rpc.on(BOOK.feeController, BUILDER_FEE_ABI, "builderFee", 3000);
+  it("reports the controller's builder fee when it has one, and whether it is the rule for a pool created today", async () => {
+    const { BUILDER_FEE_ABI, builderFeePipsNow } = await import("@gullylabs/core-sdk");
+    const rule = builderFeePipsNow();
+    rpc.on(BOOK.feeController, BUILDER_FEE_ABI, "builderFee", rule);
     const d = parse((await capture(() => runFees([...chain(), "--json"]))).stdout).result;
-    expect(d.builderFeePips).toBe(3000);
+    expect(d.builderFeePips).toBe(rule);
     expect(d.flatBuilderFeeInForce).toBe(true);
+    /* a chain whose controller answers another number is told apart from the rule */
+    rpc.on(BOOK.feeController, BUILDER_FEE_ABI, "builderFee", rule === 1250 ? 3000 : 1250);
+    const other = parse((await capture(() => runFees([...chain(), "--json"]))).stdout).result;
+    expect(other.flatBuilderFeeInForce).toBe(false);
   });
   it("reads one pool's fee from its slot0, both directions decoded", async () => {
     rpc.on(BOOK.clPoolManager, (await import("./helpers/fixture.js")).SLOT0_ABI, "getSlot0", [1n << 96n, 0, (3000 << 12) | 3000, 3000]);
@@ -212,6 +222,7 @@ describe("gullycore fees", () => {
     expect(r.stdout).toContain("read from the chain");
     expect(r.stdout).toContain("not in force");
     expect(r.stdout).toContain("outside builders");
+    expect(r.stdout).toContain("0.125% for pools created before 1 March 2027, 0.30% after. Nothing else.");
   });
 });
 
