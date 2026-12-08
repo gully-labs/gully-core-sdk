@@ -32,7 +32,7 @@ const COMMANDS = [
   ["pool", "list pools, read one, open a new one"],
   ["liquidity", "add to or remove from a CL or Bin pool"],
   ["launch", "launch a token on a locked pool with the launch kit, priced by its opening market cap"],
-  ["vault", "list, read, create and deposit into managed vaults"],
+  ["vault", "managed vaults: list, read, pools that can host one, create, deposit, withdraw, harvest, rebalance"],
   ["lock", "lock tokens or a CL position, vest, check, claim"],
   ["fees", "what Gully charges, read from the chain: the flat 0.30% for outside builders"],
   ["tokens", "the tokens on a chain, one token, a balance"],
