@@ -39,7 +39,7 @@ import { EXIT, UsageError } from "../util/log.js";
 import { SITE_SPEC, runSite } from "./site.js";
 
 const SCAN_FLAGS = {
-  launchpad: { kind: "string", describe: "only the launches made through this Launchpad (its address)", placeholder: "<address>" },
+  launchpad: { kind: "string", describe: "the launches made through this Launchpad (its fee wallet's earnings); without it, the launches the account created", placeholder: "<address>" },
   "from-block": { kind: "string", describe: "scan launches from this block; default: the last 400 log windows (about 2,000,000 blocks), never before Gully Core's deployment", placeholder: "<n>" },
 } as const;
 
@@ -102,12 +102,12 @@ async function readPlan(ctx: ChainContext, account: Address, launchpad: string |
   /* The kit's two creation events, read in windows the RPC serves, then handed to the SDK so it makes no getLogs of its own. */
   const logs = await scanned(ctx, async () => ({
     created: (await windowed(range, (fromBlock, toBlock) =>
-      ctx.client.getLogs({ address: kit, event: KIT_V2_LAUNCH_CREATED_EVENT, ...(tenant === undefined ? {} : { args: { tenant } }), fromBlock, toBlock }),
+      ctx.client.getLogs({ address: kit, event: KIT_V2_LAUNCH_CREATED_EVENT, args: tenant === undefined ? { creator: account } : { tenant }, fromBlock, toBlock }),
     )) as unknown as KitV2LaunchCreatedLog[],
     legs: (await windowed(range, (fromBlock, toBlock) => ctx.client.getLogs({ address: kit, event: KIT_V2_LAUNCH_LEG_CREATED_EVENT, fromBlock, toBlock }))) as unknown as KitV2LaunchLegCreatedLog[],
   }));
   const plan = await scanned(ctx, async () => {
-    const scan = await readKitV2Launches(ctx.client, kit, { fromBlock: range.fromBlock, chainId: ctx.chainId, logs, ...(tenant === undefined ? {} : { tenant }) });
+    const scan = await readKitV2Launches(ctx.client, kit, { fromBlock: range.fromBlock, chainId: ctx.chainId, logs, ...(tenant === undefined ? { creator: account } : { tenant }) });
     return planKitV2Earnings(await readKitV2Earnings(ctx.client, scan, account), scan.env);
   });
   return { plan, range };

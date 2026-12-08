@@ -49,6 +49,9 @@ export async function scanned<T>(ctx: ChainContext, run: () => Promise<T>): Prom
   } catch (err) {
     if (err instanceof UserError || err instanceof UsageError) throw err;
     const msg = err instanceof Error ? err.message : String(err);
+    const name = err instanceof Error ? err.name : "";
+    /* Only an RPC refusal becomes a network error; anything else is a real fault and keeps its message. */
+    if (!/Rpc|Http|Timeout|LimitExceeded/.test(name) && !/429|rate.?limit|limit reached|block range|too many|fetch failed|timed out/i.test(msg)) throw err;
     const why = /429|rate|limit reached|too many/i.test(msg) ? "the RPC rate-limited the log scan" : /range|block/i.test(msg) ? "the RPC refused the log range" : "the RPC could not answer the log scan";
     throw new UserError(`${why} on ${ctx.name}`, "pass --rpc <your own node>, or a later --from-block so fewer blocks are read", EXIT.NETWORK);
   }
