@@ -30,6 +30,7 @@ import { createPublicClient, formatUnits, getAddress, http, isAddress, type Addr
 import { ui } from "../lib/brand.js";
 import { CHAIN_FLAGS, firstLine, resolveChain, type ChainContext } from "../lib/chain.js";
 import { helpText, parseCommand, type CommandSpec } from "../lib/command.js";
+import { childStdout } from "../lib/output.js";
 import { termsFromFile } from "./site.js";
 import { UserError } from "../util/log.js";
 
@@ -295,7 +296,7 @@ function projectCheck(dir: string): Check {
   }
   const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as { scripts?: Record<string, string> };
   if (pkg.scripts?.["gullycore:verify"] === undefined) return { group: "drift", status: "fail", label: "project", detail: "no gullycore:verify script in package.json" };
-  const r = spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "--silent", "gullycore:verify"], { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
+  const r = spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "--silent", "gullycore:verify"], { cwd: root, stdio: ["inherit", childStdout(), "inherit"], shell: process.platform === "win32" });
   return r.status === 0
     ? { group: "drift", status: "ok", label: "gullycore:verify", detail: "the project's config matches the chain" }
     : { group: "drift", status: "fail", label: "gullycore:verify", detail: `exited ${r.status ?? "abnormally"}; see its output above` };

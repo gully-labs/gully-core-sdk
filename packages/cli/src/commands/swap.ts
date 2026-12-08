@@ -118,7 +118,7 @@ async function quotePool(ctx: ChainContext, pool: PoolRecord, tokenIn: ResolvedT
 }
 
 function fromRouter(q: RouterQuote, bps: number): Quoted {
-  const routed = q.protocolFee.exempt || q.protocolFee.bps === 0 ? "none on a Gully Core pool" : `${bpsPercent(q.protocolFee.bps)} (read from the fill router)`;
+  const routed = q.protocolFee.exempt || q.protocolFee.bps === 0 ? "0% on a Gully Core pool" : `${bpsPercent(q.protocolFee.bps)} on another venue (read from the fill router)`;
   return {
     via: "router",
     amountOut: q.amountOut,

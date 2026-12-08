@@ -220,7 +220,15 @@ export function resolveChain(opts: ChainOptions): ChainContext {
     rpcUrls: { default: { http: rpcUrls } },
   });
   const client = createPublicClient({ chain, transport }) as PublicClient;
-  return { chainId, name, deployment, overrideSource, rpcUrls, rpcFromUser, isMainnet: deployment?.isMainnet !== false, chain, client, transport };
+  last = { chainId, name, deployment, overrideSource, rpcUrls, rpcFromUser, isMainnet: deployment?.isMainnet !== false, chain, client, transport };
+  return last;
+}
+
+let last: ChainContext | null = null;
+
+/** The chain the running command resolved last: `--safe-batch` reads its governance Safe from here. */
+export function lastChain(): ChainContext | null {
+  return last;
 }
 
 /** The deployment, or the refusal a user sees on a chain Gully Core has not reached. */

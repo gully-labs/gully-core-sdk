@@ -11,6 +11,9 @@
  *                       GULLYCORE_KEYSTORE_PASSWORD. GULLYCORE_KEYSTORE or the keystore setting name the
  *                       file for scripts. The environment only ever points at an encrypted file.
  *   --hardware <kind>   signs on a Ledger or Trezor through Foundry's cast (`lib/hardware.ts`).
+ *   --safe-batch <file> writes the transactions as a Safe Transaction Builder file for a Safe's owners to
+ *                       load and sign in the Safe app (`lib/safeBatch.ts`). The sender is the Safe: --safe
+ *                       <address>, else the chain's governance Safe. Nothing is signed or sent here.
  *
  * Flags that would carry a secret (`--private-key`, `--pk`, `--key`, `--mnemonic`, `--seed`,
  * `--secret`) are refused BY NAME before argument parsing, with a pointer to `--keystore`, and any flag
@@ -28,6 +31,7 @@ import {
   createWalletClient,
   decodeErrorResult,
   formatEther,
+  getAddress,
   type Abi,
   type Address,
   type Hex,
@@ -38,12 +42,13 @@ import type { PrivateKeyAccount } from "viem/accounts";
 import { ui } from "./brand.js";
 import { recordSent } from "./sentLog.js";
 import type { ChainContext } from "./chain.js";
-import { firstLine } from "./chain.js";
+import { firstLine, lastChain } from "./chain.js";
 import { loadConfig } from "./config.js";
 import { sendOnHardware, type HardwareKind } from "./hardware.js";
 import { decryptKeystore, keystoreAddress, readKeystoreFile } from "./keystore.js";
 import type { Output } from "./output.js";
 import { askPassword, canPrompt } from "./prompt.js";
+import { assertBatchFileFree } from "./safeBatch.js";
 import { UsageError, UserError } from "../util/log.js";
 import type { FlagSpecs, ParsedArgs } from "../util/args.js";
 
@@ -100,12 +105,16 @@ export const SIGNER_FLAGS = {
   "hd-path": { kind: "string", describe: "derivation path for --hardware", placeholder: "<path>" },
   from: { kind: "string", describe: "the sending address, for --print, --dry-run and --hardware", placeholder: "<address>" },
   yes: { kind: "boolean", short: "y", describe: "no prompts. On a mainnet it also needs --network <name> on the command line" },
+  "safe-batch": { kind: "string", describe: "write a Safe Transaction Builder file for a Safe's owners to sign, instead of signing or printing", placeholder: "<file>" },
+  safe: { kind: "string", describe: "the Safe that will run the --safe-batch file; default: the chain's governance Safe", placeholder: "<address>" },
+  force: { kind: "boolean", describe: "let --safe-batch replace a file that is already there" },
 } as const satisfies FlagSpecs;
 
 export type SignMode =
   | { readonly kind: "print"; readonly dryRun?: true; readonly keystore?: string }
   | { readonly kind: "keystore"; readonly path: string; readonly passwordFile: string | null }
-  | { readonly kind: "hardware"; readonly device: HardwareKind; readonly hdPath: string | null };
+  | { readonly kind: "hardware"; readonly device: HardwareKind; readonly hdPath: string | null }
+  | { readonly kind: "safe-batch"; readonly file: string; readonly safe: string | null; readonly force: boolean; readonly dryRun?: true };
 
 export function signModeOf(args: ParsedArgs, env: Record<string, string | undefined> = process.env): SignMode {
   const flag = args.flags["keystore"];
@@ -114,6 +123,19 @@ export function signModeOf(args: ParsedArgs, env: Record<string, string | undefi
   const device = args.flags["hardware"];
   const pf = args.flags["password-file"];
   if (typeof flag === "string" && print) throw new UsageError("--print and --keystore are exclusive");
+  const batch = args.flags["safe-batch"];
+  const safe = args.flags["safe"];
+  const force = args.flags["force"] === true;
+  if (typeof batch === "string") {
+    if (batch.trim() === "") throw new UsageError("--safe-batch needs a file name");
+    if (typeof flag === "string") throw new UsageError("--safe-batch and --keystore are exclusive", "a Safe batch file is signed by the Safe's owners in the Safe app, not by a keystore here");
+    if (typeof device === "string") throw new UsageError("--safe-batch and --hardware are exclusive", "a Safe batch file is signed by the Safe's owners in the Safe app");
+    if (print) throw new UsageError("--safe-batch and --print are exclusive");
+    if (typeof pf === "string") throw new UsageError("--password-file has no use with --safe-batch: no key is unlocked");
+    return { kind: "safe-batch", file: batch, safe: typeof safe === "string" ? safe : null, force, ...(dry ? { dryRun: true as const } : {}) };
+  }
+  if (typeof safe === "string") throw new UsageError("--safe needs --safe-batch <file>");
+  if (force) throw new UsageError("--force needs --safe-batch <file>");
   if (typeof device === "string") {
     if (device !== "ledger" && device !== "trezor") throw new UsageError(`--hardware must be ledger or trezor, received ${device}`);
     if (typeof flag === "string") throw new UsageError("--hardware and --keystore are exclusive");
@@ -133,9 +155,11 @@ export function signModeOf(args: ParsedArgs, env: Record<string, string | undefi
 
 export interface Signer {
   readonly address: Address;
-  /** The unlocked key. Null when nothing here signs: --print, --dry-run, or a hardware device. */
+  /** The unlocked key. Null when nothing here signs: --print, --dry-run, --safe-batch, or a hardware device. */
   readonly account: PrivateKeyAccount | null;
   readonly hardware?: { readonly device: HardwareKind; readonly hdPath: string | null };
+  /** --safe-batch: `address` is the Safe, and the flow writes this file instead of sending or printing. */
+  readonly safeBatch?: { readonly file: string; readonly force: boolean; readonly dryRun: boolean };
 }
 
 /** Whether this signer can send at all. */
@@ -145,6 +169,19 @@ export function canSend(signer: Signer): boolean {
 
 /** Unlocks the keystore (hidden prompt or --password-file) or takes `--from` for --print. */
 export async function resolveSigner(mode: SignMode, from: string | undefined, isAddr: (s: string) => boolean): Promise<Signer> {
+  if (mode.kind === "safe-batch") {
+    /* The sender of every transaction in the file is the Safe: it decides what simulates and what is created. */
+    const chain = lastChain();
+    const named = mode.safe ?? chain?.deployment?.governanceSafe;
+    if (named === undefined) throw new UsageError("--safe <address> is required with --safe-batch", "this chain has no governance Safe on record: name the Safe that will run the batch");
+    if (!isAddr(named)) throw new UsageError(`--safe is not an address: ${named}`);
+    const safe = getAddress(named);
+    if (from !== undefined && from.toLowerCase() !== safe.toLowerCase()) {
+      throw new UsageError(`--from ${from} is not the Safe ${safe}`, "with --safe-batch the sender is the Safe: drop --from, or name that Safe with --safe");
+    }
+    if (mode.dryRun !== true) assertBatchFileFree(mode.file, mode.force);
+    return { address: safe, account: null, safeBatch: { file: mode.file, force: mode.force, dryRun: mode.dryRun === true } };
+  }
   if (mode.kind === "print") {
     /* A dry run reads the address the keystore declares, without decrypting anything. */
     const declared = mode.keystore !== undefined ? keystoreAddress(readKeystoreFile(mode.keystore)) : null;

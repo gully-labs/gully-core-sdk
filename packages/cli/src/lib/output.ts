@@ -11,6 +11,7 @@
  */
 
 import { stripAnsi, ui } from "./brand.js";
+import { writtenSafeBatch } from "./safeBatch.js";
 import { sentHashes } from "./sentLog.js";
 
 export const JSON_SCHEMA = "gullycore.cli/1";
@@ -56,6 +57,13 @@ export function successEnvelope(command: string, body: Record<string, unknown>):
   /* Every hash this process broadcast, whatever the command put (or forgot to put) in its own body. */
   const hashes = sentHashes();
   const withHash = hashes.length === 0 ? {} : { hash: hashes[hashes.length - 1] as string, hashes: [...hashes] as string[] };
+  /* --safe-batch: every command's `result` names the file, whatever shape the command gave its result. */
+  const batch = writtenSafeBatch();
+  if (batch !== null) {
+    const r = json["result"];
+    const base = typeof r === "object" && r !== null && !Array.isArray(r) ? (r as Record<string, Json>) : {};
+    json["result"] = { ...base, sent: base["sent"] ?? [], safeBatch: toJson(batch) };
+  }
   return { schema: JSON_SCHEMA, command, ok: true, ...withHash, ...json } as SuccessEnvelope;
 }
 
@@ -64,9 +72,25 @@ export function failureEnvelope(command: string, message: string, hint: string |
   return { schema: JSON_SCHEMA, command, ok: false, error: { message, hint, exitCode }, ...(hashes.length === 0 ? {} : { hashes: [...hashes] }) };
 }
 
+/**
+ * Whether stdout is reserved for the one JSON document (`runCli` sets it for the length of a `--json` run).
+ * A child process must then not inherit stdout: `childStdout()` hands it stderr instead.
+ */
+let jsonStdout = false;
+
+export function setJsonStdout(on: boolean): void {
+  jsonStdout = on;
+}
+
+/** The `stdio` entry for a child's stdout: the terminal as usual, stderr while stdout is one document. */
+export function childStdout(): "inherit" | number {
+  return jsonStdout ? 2 : "inherit";
+}
+
 export class Output {
   readonly json: boolean;
   private emitted = false;
+  private readonly said: string[] = [];
 
   constructor(json: boolean) {
     this.json = json;
@@ -74,8 +98,15 @@ export class Output {
 
   /** A human line. In `--json` mode it goes to stderr, uncoloured, so stdout stays one document. */
   line(text = ""): void {
-    if (this.json) process.stderr.write(`${stripAnsi(text)}\n`);
-    else process.stdout.write(`${text}\n`);
+    if (this.json) {
+      this.said.push(stripAnsi(text));
+      process.stderr.write(`${stripAnsi(text)}\n`);
+    } else process.stdout.write(`${text}\n`);
+  }
+
+  /** Every human line this command wrote in `--json` mode: a help screen becomes `result.help`. */
+  transcript(): string {
+    return this.said.join("\n");
   }
 
   warn(text: string): void {

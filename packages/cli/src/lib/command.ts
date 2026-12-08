@@ -8,6 +8,7 @@ import { BRAND_LINE, ui } from "./brand.js";
 import { loadConfig } from "./config.js";
 import { Output } from "./output.js";
 import { routerFailure } from "./api.js";
+import { resetSafeBatchLog } from "./safeBatch.js";
 import { refuseRawKeys } from "./tx.js";
 import { EXIT, UsageError, UserError } from "../util/log.js";
 
@@ -30,6 +31,11 @@ let current: { command: string; out: Output; chainNamed: boolean } | null = null
 
 export function currentCommand(): { command: string; out: Output; chainNamed: boolean } | null {
   return current;
+}
+
+/** Forgets the command before: the dispatcher calls it so one run never reports the last run's command. */
+export function resetCurrentCommand(): void {
+  current = null;
 }
 
 /** Network errors as a user error with exit code 5. Only the short message: URLs can carry RPC keys. */
@@ -70,6 +76,7 @@ export function parseCommand(argv: readonly string[], spec: CommandSpec): Parsed
   const json = argv.includes("--json");
   const out = new Output(json);
   current = { command: spec.name, out, chainNamed: false };
+  resetSafeBatchLog();
   refuseRawKeys(argv, new Set(spec.bytes32Flags ?? []), spec.bytes32Positional === true);
   const args = parseArgs(argv, { ...spec.flags, help: { kind: "boolean", short: "h", describe: "show this message" } });
   /* --network is --chain's other name; naming either is what lets --yes write to a mainnet. */

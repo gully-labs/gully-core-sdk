@@ -33,6 +33,12 @@ gullycore site create --chain gully-testnet           # a hosted Launchpad, DEX,
 | `gullycore liquidity add \| remove` | a CL position (`--range-pct`, `--full-range`, ticks) or a Bin spread, with slippage bounds |
 | `gullycore launch` | a launch-kit launch: opening market cap, protection, creator tax, listing, review, sign |
 | `gullycore vault list \| info \| pools \| create \| deposit \| withdraw \| harvest \| rebalance` | managed vaults: read the factory's vaults and the pools that can host one, make one on a CL pool with a price oracle (you become curator; the settings are fixed for good), deposit with exact approvals, withdraw pro rata, and send the two upkeep calls anyone may send. The vault contracts are not audited |
+| `gullycore router venues | quote | swap` | the venues the Router API fills through and the fee on each: no Gully fee on Gully Core pools, the fill router's 0.15% at any other venue; a routed quote; a routed swap (simulated, nothing sent until you sign) |
+| `gullycore stocks list | quote | venues | swap` | tokenised stocks: the price per share against a fair price, the check's verdict, the fee and the venues. Quote only on every mainnet; `swap` builds a transaction on Gully Chain Testnet only |
+| `gullycore oracle feeds | read | pool` | prices read from the chain: the Cairn feeds on Kinetiq Elysium (beta, not audited, signers run by Gully Labs; a stale or paused feed is reported as that, never as a price) and a pool's average price from its price oracle hook |
+| `gullycore orders place | list | cancel | withdraw` | limit orders on a CL pool: a sell rests at a price level beyond the price and fills when the price gets there; list an address's orders, cancel before the fill, withdraw after it. Not on launch pools. Not audited |
+| `gullycore dca create | list | cancel` | DCA plans: sell in equal slices on a schedule through one pool you name, with a price bound under which a slice waits; list an address's plans; cancel and get the rest back. Not audited |
+| `gullycore launchpad register | settings | show | earnings | claim` | a hosted Launchpad: make it (as `site create`), change its terms and brand (as `site edit`), read it, see what its fee wallet or a creator earned from launches, and withdraw all of it |
 | `gullycore lock`, `lock position \| status \| claim` | a time lock, cliff-and-linear vesting, a CL position lock; read and claim |
 | `gullycore fees` | fee controllers, the flat builder fee, the kit release, one pool's fees, read from the chain beside the rule |
 | `gullycore tokens list \| info` | the address book's tokens (`--all` adds what the API indexed), a token, a balance |
@@ -48,8 +54,8 @@ gullycore site create --chain gully-testnet           # a hosted Launchpad, DEX,
 | `gullycore split` | a Team split with fixed shares |
 | `gullycore new \| devnet \| bitmap` | hook tooling (below) |
 
-**App only, not in the CLI.** Range orders, DCA (`orders`) and liquidity rewards (`rewards`) are in the SDK and the app
-(`/app/swap`, pool screens, `GET /v1/chains/:id/pools/:poolId/rewards`) and have no `gullycore` command yet.
+**App only, not in the CLI.** Liquidity rewards (`rewards`) are in the SDK and the app (pool screens,
+`GET /v1/chains/:id/pools/:poolId/rewards`) and have no `gullycore` command yet.
 
 ## The stepper
 
@@ -86,6 +92,11 @@ are refused, and so is any argument shaped like one.
   environment only ever points at an encrypted file: a raw key in it is never read.
 - **`--hardware ledger|trezor`** with `--from`: signs on the device through Foundry's `cast`, after the
   same simulation and confirmation. The key never leaves the device.
+- **`--safe-batch <file>`** (with `--safe <address>`, default: the chain's governance Safe): every write is
+  simulated from the Safe, then written as one Safe Transaction Builder file (chain id, Safe, checksum) for
+  the Safe's owners to load in the Safe app > Apps > Transaction Builder and sign. Nothing is signed or sent
+  here; a step that would revert writes no file; a call that cannot be walked back is never written. Works on
+  every command that writes, settings and owner-only calls included; `--json` names the file under `result.safeBatch`.
 
 ## Safety
 
