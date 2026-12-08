@@ -19,7 +19,7 @@ import { SITE_SPEC } from "./site.js";
 import { AIRDROP_SPEC } from "./airdrop.js";
 import { SWAP_EXEC_SPEC, SWAP_QUOTE_SPEC } from "./swap.js";
 import { LOCK_SPEC, MULTISEND_SPEC, SPLIT_SPEC } from "./utilities.js";
-import { VAULT_CREATE_SPEC, VAULT_DEPOSIT_SPEC, VAULT_INFO_SPEC, VAULT_LIST_SPEC } from "./vault.js";
+import { VAULT_CREATE_SPEC, VAULT_DEPOSIT_SPEC, VAULT_HARVEST_SPEC, VAULT_INFO_SPEC, VAULT_LIST_SPEC, VAULT_POOLS_SPEC, VAULT_REBALANCE_SPEC, VAULT_WITHDRAW_SPEC } from "./vault.js";
 import { parseCommand, type CommandSpec } from "../lib/command.js";
 import { UsageError } from "../util/log.js";
 
@@ -59,7 +59,7 @@ export function commandTree(): Readonly<Record<string, Node>> {
     quote: leaf(specFlags(SWAP_QUOTE_SPEC)),
     pool: group({ list: POOL_LIST_SPEC, info: POOL_INFO_SPEC, create: POOL_CREATE_SPEC }),
     liquidity: group({ add: LIQUIDITY_ADD_SPEC, remove: LIQUIDITY_REMOVE_SPEC }),
-    vault: group({ list: VAULT_LIST_SPEC, info: VAULT_INFO_SPEC, create: VAULT_CREATE_SPEC, deposit: VAULT_DEPOSIT_SPEC }),
+    vault: group({ list: VAULT_LIST_SPEC, info: VAULT_INFO_SPEC, pools: VAULT_POOLS_SPEC, create: VAULT_CREATE_SPEC, deposit: VAULT_DEPOSIT_SPEC, withdraw: VAULT_WITHDRAW_SPEC, harvest: VAULT_HARVEST_SPEC, rebalance: VAULT_REBALANCE_SPEC }),
     fees: leaf(specFlags(FEES_SPEC)),
     tokens: group({ list: TOKENS_LIST_SPEC, info: TOKENS_INFO_SPEC }),
     chain: group({ list: CHAIN_LIST_SPEC, status: CHAIN_STATUS_SPEC }),

@@ -1,5 +1,25 @@
 # Changelog — `@gullylabs/core-cli`
 
+## 0.6.0 (2026-12-08)
+
+- **`gullycore vault pools`**: the pools that can host a vault. A vault places its range from a price oracle's
+  average price, so only a CL pool with Gully Core's price oracle hook (or a pool of the same pair that can read
+  one) can carry one. Shows the creation fee and the protocol fee read from the factory.
+- **`gullycore vault create`** takes the whole strategy: `--base-width`, `--limit-width`, `--max-deviation`,
+  `--rebalance-threshold`, `--twap-window`, `--cooldown`, `--curator-fee` (the SDK's defaults when left out). It
+  checks every value against the contract's bounds and names the flag that is out of range, refuses a pool with no
+  price oracle before anything is simulated, shows the address the vault will get, prints the settings and says
+  they cannot be changed afterwards. `--curator-fee-bps` still works.
+- **`gullycore vault withdraw`**: `--all`, `--percent <n>` or `--shares <n>`; pro rata in both currencies with a
+  minimum-out guard from `--slippage`, optional `--recipient`.
+- **`gullycore vault harvest`** and **`gullycore vault rebalance`**: the two upkeep calls anyone may send. A
+  rebalance the vault's rules do not allow right now exits 4 with the reason in plain words and sends nothing.
+- `vault info` prints the fixed settings and, with `--account`, what an address's shares are worth. `vault deposit`
+  states its maximum-in guards. A chain whose record names no vault factory answers "No vault factory on this
+  chain yet". `create` and `deposit` say once that the vault contracts are not audited (`notice` in `--json`).
+- Built on `@gullylabs/core-sdk` 0.5.0 (unchanged). 0.5.0 was never published, so 0.6.0 carries everything
+  0.4.0 to 0.5.0 list below.
+
 ## 0.5.0 (2026-12-06)
 
 - Built on `@gullylabs/core-sdk` 0.5.0 (adds the Cairn feeds entry point). No command changes; 0.4.x was never

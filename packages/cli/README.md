@@ -32,7 +32,7 @@ gullycore site create --chain gully-testnet           # a hosted Launchpad, DEX,
 | `gullycore pool list \| info \| create` | pools on a chain (API, or `--from-chain` logs), one pool in full, a new CL or Bin pool |
 | `gullycore liquidity add \| remove` | a CL position (`--range-pct`, `--full-range`, ticks) or a Bin spread, with slippage bounds |
 | `gullycore launch` | a launch-kit launch: opening market cap, protection, creator tax, listing, review, sign |
-| `gullycore vault list \| info \| create \| deposit` | managed vaults: read the factory's vaults, make one on a CL pool (you become curator), deposit with exact approvals |
+| `gullycore vault list \| info \| pools \| create \| deposit \| withdraw \| harvest \| rebalance` | managed vaults: read the factory's vaults and the pools that can host one, make one on a CL pool with a price oracle (you become curator; the settings are fixed for good), deposit with exact approvals, withdraw pro rata, and send the two upkeep calls anyone may send. The vault contracts are not audited |
 | `gullycore lock`, `lock position \| status \| claim` | a time lock, cliff-and-linear vesting, a CL position lock; read and claim |
 | `gullycore fees` | fee controllers, the flat builder fee, the kit release, one pool's fees, read from the chain beside the rule |
 | `gullycore tokens list \| info` | the address book's tokens (`--all` adds what the API indexed), a token, a balance |
@@ -49,8 +49,7 @@ gullycore site create --chain gully-testnet           # a hosted Launchpad, DEX,
 | `gullycore new \| devnet \| bitmap` | hook tooling (below) |
 
 **App only, not in the CLI.** Range orders, DCA (`orders`) and liquidity rewards (`rewards`) are in the SDK and the app
-(`/app/swap`, pool screens, `GET /v1/chains/:id/pools/:poolId/rewards`) and have no `gullycore` command yet. Rebalancing and
-harvesting a vault are permissionless calls the app and the keeper make; the CLI reads a vault but does not send them.
+(`/app/swap`, pool screens, `GET /v1/chains/:id/pools/:poolId/rewards`) and have no `gullycore` command yet.
 
 ## The stepper
 
