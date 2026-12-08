@@ -50,6 +50,7 @@ export async function resolveToken(ctx: ChainContext, text: string, what: string
     if (meta === null) throw new UserError(`${what}: ${address} does not answer as an ERC-20 on ${ctx.name}`);
     return { address: meta.address, symbol: meta.symbol, name: meta.name, decimals: meta.decimals, native: false, isTestToken: false };
   }
+  if (/^0x[0-9a-fA-F]{40}$/.test(t)) throw new UserError(`${what}: ${t} is not a valid address: its upper and lower case letters do not match its checksum`, "copy the address again, or type it all in lower case");
   const bySymbol = book.filter((b) => b.symbol.toLowerCase() === t.toLowerCase());
   if (bySymbol.length === 1) return fromBook(bySymbol[0] as TokenInfo);
   const listed = book.map((b) => b.symbol).join(", ");
