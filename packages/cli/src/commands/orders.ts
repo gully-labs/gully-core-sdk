@@ -53,7 +53,8 @@ import { CHAIN_FLAGS, assertLiveChain, requireDeployment, resolveChain, type Cha
 import { helpText, parseCommand, requireFlag, type CommandSpec } from "../lib/command.js";
 import { assertMayWrite, flowExit, runFlow, type FlowResult, type FlowTx } from "../lib/flow.js";
 import type { Output } from "../lib/output.js";
-import { assertPoolId, findPool, logWindow, readPoolState, type PoolRecord } from "../lib/pools.js";
+import { assertPoolId, findPool, readPoolState, type PoolRecord } from "../lib/pools.js";
+import { rangeNote, scanRange, scanned } from "../lib/scan.js";
 import { canPrompt } from "../lib/prompt.js";
 import { resolveToken, type ResolvedToken } from "../lib/tokens.js";
 import { SIGNER_FLAGS, resolveSigner, signModeOf, type Signer } from "../lib/tx.js";
@@ -66,7 +67,7 @@ const ORDER_ABIS: readonly Abi[] = [RANGE_ORDERS_ABI as unknown as Abi, erc20Abi
 const DCA_ABIS: readonly Abi[] = [DCA_ABI as unknown as Abi, erc20Abi as unknown as Abi];
 
 const SCAN_FLAGS = {
-  "from-block": { kind: "string", describe: "scan the contract's logs from this block; default: the chain's Gully Core deployment block", placeholder: "<n>" },
+  "from-block": { kind: "string", describe: "scan the contract's logs from this block; default: the last 400 log windows (about 2,000,000 blocks), never before Gully Core's deployment", placeholder: "<n>" },
 } as const;
 
 /* ------------------------------------------------------------------ specs --- */
@@ -192,14 +193,6 @@ function addressFlag(text: string | undefined, flag: string, fallback: Address):
   if (text === undefined) return fallback;
   if (!isAddress(text)) throw new UsageError(`${flag} is not an address`);
   return getAddress(text);
-}
-
-function fromBlockOf(ctx: ChainContext, flag: string | undefined): bigint {
-  if (flag !== undefined) {
-    if (!/^\d+$/.test(flag)) throw new UsageError("--from-block is a block number");
-    return BigInt(flag);
-  }
-  return requireDeployment(ctx).deployedAtBlock ?? 0n;
 }
 
 async function pairTokens(ctx: ChainContext, pool: PoolRecord): Promise<[ResolvedToken, ResolvedToken]> {
@@ -365,12 +358,14 @@ export async function runOrdersList(argv: readonly string[]): Promise<number> {
   if (!isAddress(makerText)) throw new UsageError("--maker is not an address");
   const maker = getAddress(makerText);
   await assertLiveChain(ctx);
-  const orders: MakerOrder[] = await readMakerOrders(ctx.client, { address, maker, fromBlock: fromBlockOf(ctx, cmd.str("from-block")), maxBlockRange: logWindow(ctx) });
+  const range = await scanRange(ctx, cmd.str("from-block"));
+  const orders: MakerOrder[] = await scanned(ctx, () => readMakerOrders(ctx.client, { address, maker, fromBlock: range.fromBlock, toBlock: range.toBlock, maxBlockRange: range.window }));
   if (orders.length === 0) out.line(`${maker} has placed no limit orders on ${ctx.name}.`);
   for (const o of orders) {
     out.line(`${ui.accent(`#${o.orderId}`)}  ${STATUS_WORDS[o.status] ?? o.status}  ${ui.muted(`level ${o.epoch?.tickLower ?? "?"} to ${o.epoch?.tickUpper ?? "?"}, sold raw ${o.placed.amountIn}, tip ${o.placed.tip}, fee ${bpsPercent(o.placed.feeBps)}`)}`);
   }
-  out.result("orders list", { chainId: ctx.chainId, result: { contract: address, maker, orders } });
+  out.line(rangeNote(range));
+  out.result("orders list", { chainId: ctx.chainId, result: { contract: address, maker, orders, scannedFrom: range.fromBlock, scannedTo: range.toBlock, partial: range.partial } });
   return 0;
 }
 
@@ -509,14 +504,16 @@ export async function runDcaList(argv: readonly string[]): Promise<number> {
   if (!isAddress(ownerText)) throw new UsageError("--owner is not an address");
   const owner = getAddress(ownerText);
   await assertLiveChain(ctx);
-  const plans: DcaPlanState[] = await readOwnerPlans(ctx.client, { address, owner, fromBlock: fromBlockOf(ctx, cmd.str("from-block")), maxBlockRange: logWindow(ctx) });
+  const range = await scanRange(ctx, cmd.str("from-block"));
+  const plans: DcaPlanState[] = await scanned(ctx, () => readOwnerPlans(ctx.client, { address, owner, fromBlock: range.fromBlock, toBlock: range.toBlock, maxBlockRange: range.window }));
   const now = (await ctx.client.getBlock()).timestamp;
   if (plans.length === 0) out.line(`${owner} has no live DCA plans on ${ctx.name}.`);
   for (const p of plans) {
     const due = p.nextAt <= now ? "due now" : `next in ${humanSeconds(Number(p.nextAt - now))}`;
     out.line(`${ui.accent(`#${p.planId}`)}  ${p.slicesLeft} slices left, ${due}  ${ui.muted(`raw ${p.amountPerSlice} per slice every ${humanSeconds(p.interval)}, at least raw ${p.minOutPerSlice} out`)}`);
   }
-  out.result("dca list", { chainId: ctx.chainId, result: { contract: address, owner, plans } });
+  out.line(rangeNote(range));
+  out.result("dca list", { chainId: ctx.chainId, result: { contract: address, owner, plans, scannedFrom: range.fromBlock, scannedTo: range.toBlock, partial: range.partial } });
   return 0;
 }
 

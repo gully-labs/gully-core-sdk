@@ -15,7 +15,16 @@
  * Outside builders pay Gully the flat 0.30% and nothing else; what a Launchpad keeps is set in its own terms.
  */
 
-import { planKitV2Earnings, readKitV2Earnings, readKitV2Launches, type EarningsPlanV2 } from "@gullylabs/core-sdk/launchpad";
+import {
+  KIT_V2_LAUNCH_CREATED_EVENT,
+  KIT_V2_LAUNCH_LEG_CREATED_EVENT,
+  planKitV2Earnings,
+  readKitV2Earnings,
+  readKitV2Launches,
+  type EarningsPlanV2,
+  type KitV2LaunchCreatedLog,
+  type KitV2LaunchLegCreatedLog,
+} from "@gullylabs/core-sdk/launchpad";
 import { getAddress, isAddress, zeroAddress, type Abi, type Address } from "viem";
 
 import { formatUnitsTrim } from "../lib/amounts.js";
@@ -25,12 +34,13 @@ import { helpText, parseCommand, type CommandSpec } from "../lib/command.js";
 import { assertMayWrite, flowExit, runFlow, type FlowTx } from "../lib/flow.js";
 import { canPrompt } from "../lib/prompt.js";
 import { SIGNER_FLAGS, resolveSigner, signModeOf } from "../lib/tx.js";
+import { rangeNote, scanRange, scanned, windowed, type ScanRange } from "../lib/scan.js";
 import { EXIT, UsageError } from "../util/log.js";
 import { SITE_SPEC, runSite } from "./site.js";
 
 const SCAN_FLAGS = {
   launchpad: { kind: "string", describe: "only the launches made through this Launchpad (its address)", placeholder: "<address>" },
-  "from-block": { kind: "string", describe: "scan launches from this block; default: the chain's Gully Core deployment block", placeholder: "<n>" },
+  "from-block": { kind: "string", describe: "scan launches from this block; default: the last 400 log windows (about 2,000,000 blocks), never before Gully Core's deployment", placeholder: "<n>" },
 } as const;
 
 export const LAUNCHPAD_REGISTER_SPEC: CommandSpec = {
@@ -85,17 +95,22 @@ function addressArg(text: string | undefined, flag: string): Address {
   return getAddress(text);
 }
 
-async function readPlan(ctx: ChainContext, account: Address, launchpad: string | undefined, fromBlockFlag: string | undefined): Promise<EarningsPlanV2> {
+async function readPlan(ctx: ChainContext, account: Address, launchpad: string | undefined, fromBlockFlag: string | undefined): Promise<{ plan: EarningsPlanV2; range: ScanRange }> {
   const kit = requireFeature(ctx, "Launches", requireDeployment(ctx).launchpadV2?.launchpadKitV2);
-  let fromBlock = requireDeployment(ctx).deployedAtBlock ?? 0n;
-  if (fromBlockFlag !== undefined) {
-    if (!/^\d+$/.test(fromBlockFlag)) throw new UsageError("--from-block is a block number");
-    fromBlock = BigInt(fromBlockFlag);
-  }
-  const opts = launchpad === undefined ? { fromBlock, chainId: ctx.chainId } : { fromBlock, chainId: ctx.chainId, tenant: addressArg(launchpad, "--launchpad") };
-  const scan = await readKitV2Launches(ctx.client, kit, opts);
-  const earnings = await readKitV2Earnings(ctx.client, scan, account);
-  return planKitV2Earnings(earnings, scan.env);
+  const tenant = launchpad === undefined ? undefined : addressArg(launchpad, "--launchpad");
+  const range = await scanRange(ctx, fromBlockFlag);
+  /* The kit's two creation events, read in windows the RPC serves, then handed to the SDK so it makes no getLogs of its own. */
+  const logs = await scanned(ctx, async () => ({
+    created: (await windowed(range, (fromBlock, toBlock) =>
+      ctx.client.getLogs({ address: kit, event: KIT_V2_LAUNCH_CREATED_EVENT, ...(tenant === undefined ? {} : { args: { tenant } }), fromBlock, toBlock }),
+    )) as unknown as KitV2LaunchCreatedLog[],
+    legs: (await windowed(range, (fromBlock, toBlock) => ctx.client.getLogs({ address: kit, event: KIT_V2_LAUNCH_LEG_CREATED_EVENT, fromBlock, toBlock }))) as unknown as KitV2LaunchLegCreatedLog[],
+  }));
+  const plan = await scanned(ctx, async () => {
+    const scan = await readKitV2Launches(ctx.client, kit, { fromBlock: range.fromBlock, chainId: ctx.chainId, logs, ...(tenant === undefined ? {} : { tenant }) });
+    return planKitV2Earnings(await readKitV2Earnings(ctx.client, scan, account), scan.env);
+  });
+  return { plan, range };
 }
 
 function amountText(ctx: ChainContext, currency: Address, meta: { symbol: string; decimals: number } | null, amount: bigint): string {
@@ -114,13 +129,14 @@ export async function runLaunchpadEarnings(argv: readonly string[]): Promise<num
   const ctx = resolveChain({ chain: cmd.str("chain"), rpc: cmd.str("rpc"), deployment: cmd.str("deployment") });
   const account = addressArg(cmd.str("account"), "--account");
   await assertLiveChain(ctx);
-  const plan = await readPlan(ctx, account, cmd.str("launchpad"), cmd.str("from-block"));
+  const { plan, range } = await readPlan(ctx, account, cmd.str("launchpad"), cmd.str("from-block"));
   const credits = plan.credits.filter((c) => c.amount > 0n);
   const pots = plan.pots.filter((p) => p.share > 0n);
   if (credits.length === 0 && pots.length === 0) out.line(`${account} has nothing to withdraw from launches on ${ctx.name} right now.`);
   for (const c of credits) out.line(`${ui.accent("ready")}    ${amountText(ctx, c.currency, c.meta, c.amount)}  ${ui.muted(`${HOLDS_WORDS[c.holds] ?? c.holds} from the ${c.from}`)}`);
   for (const p of pots) out.line(`${ui.accent("settle")}   ${amountText(ctx, p.currency, p.meta, p.share)}  ${ui.muted(`your share of pool ${p.poolId.slice(0, 10)}… once settled (claim does both)`)}`);
-  out.result("launchpad earnings", { chainId: ctx.chainId, result: { account, credits: plan.credits, pots: plan.pots, locks: plan.locks } });
+  out.line(rangeNote(range));
+  out.result("launchpad earnings", { chainId: ctx.chainId, result: { account, credits: plan.credits, pots: plan.pots, locks: plan.locks, scannedFrom: range.fromBlock, scannedTo: range.toBlock, partial: range.partial } });
   return 0;
 }
 
@@ -137,7 +153,8 @@ export async function runLaunchpadClaim(argv: readonly string[]): Promise<number
   assertMayWrite(ctx, yes);
   await assertLiveChain(ctx);
   const signer = await resolveSigner(signModeOf(cmd.args), cmd.str("from"), (a) => isAddress(a));
-  const plan = await readPlan(ctx, signer.address, cmd.str("launchpad"), cmd.str("from-block"));
+  const { plan, range } = await readPlan(ctx, signer.address, cmd.str("launchpad"), cmd.str("from-block"));
+  out.line(rangeNote(range));
   const txs: FlowTx[] = [];
   for (const c of plan.credits) {
     if (c.amount === 0n) continue;
