@@ -12,6 +12,7 @@
 import { spawnSync } from "node:child_process";
 
 import { ui } from "../lib/brand.js";
+import { childStdout } from "../lib/output.js";
 import { refuseRawKeys } from "../lib/tx.js";
 
 type RunCreate = (argv: readonly string[]) => Promise<number>;
@@ -33,7 +34,8 @@ export async function runInit(argv: readonly string[]): Promise<number> {
 
   process.stderr.write(`${ui.muted("@gullylabs/create-core-app is not installed beside gullycore; running it with npx")}\n`);
   const r = spawnSync(process.platform === "win32" ? "npx.cmd" : "npx", ["--yes", "@gullylabs/create-core-app", ...argv], {
-    stdio: "inherit",
+    /* With --json, stdout is one document: the scaffolder's own text goes to stderr. */
+    stdio: ["inherit", childStdout(), "inherit"],
     shell: process.platform === "win32",
   });
   if (r.error !== undefined) {

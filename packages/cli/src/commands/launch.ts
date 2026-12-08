@@ -51,7 +51,7 @@ import { CHAIN_FLAGS, assertLiveChain, assertNativeValue, requireDeployment, req
 import { helpText, parseCommand, type CommandSpec } from "../lib/command.js";
 import type { Output } from "../lib/output.js";
 import { BACK, askSelect, askText, askTypedConfirmation, canPrompt, intro, outro, runSteps, type Step } from "../lib/prompt.js";
-import { assertMayWrite, mainnetPrefix } from "../lib/flow.js";
+import { assertMayWrite, mainnetPrefix, writeFlowSafeBatch, writesSafeBatch } from "../lib/flow.js";
 import { SIGNER_FLAGS, canSend, receiptJson, renderTx, resolveSigner, send, signModeOf, simulate, type PreparedTx } from "../lib/tx.js";
 import { EXIT, UserError } from "../util/log.js";
 
@@ -837,6 +837,13 @@ export async function runLaunch(argv: readonly string[]): Promise<number> {
     throw new UserError("the launch would revert; nothing was sent", undefined, EXIT.SIMULATION);
   }
   out.line(`${ui.success("✓")} Simulated: the exact transaction succeeds from ${signer.address}`);
+
+  if (writesSafeBatch(signer)) {
+    const safeBatch = await writeFlowSafeBatch(out, ctx, signer, [{ label: "launch", tx }]);
+    out.result("launch", resultBody({ hash: null, receipt: null, sent: [], safeBatch }));
+    if (prompting) outro("Nothing was signed.");
+    return 0;
+  }
 
   if (!canSend(signer)) {
     renderTx(out, ctx, tx, nativeSymbol);

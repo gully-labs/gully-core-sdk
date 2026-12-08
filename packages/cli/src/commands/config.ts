@@ -51,12 +51,12 @@ export function runConfig(argv: readonly string[]): number {
   switch (sub) {
     case "path":
       out.line(configPath());
-      out.result("config", { result: { path: configPath() } });
+      out.result("config", { result: { action: "path", path: configPath() } });
       return 0;
     case "list": {
       const shown = printable(loadConfig());
       out.line(Object.keys(shown).length === 0 ? "No settings yet." : JSON.stringify(shown, null, 2));
-      out.result("config", { result: { path: configPath(), settings: shown } });
+      out.result("config", { result: { action: "list", path: configPath(), settings: shown } });
       return 0;
     }
     case "get": {
@@ -64,7 +64,7 @@ export function runConfig(argv: readonly string[]): number {
       const v = getSetting(loadConfig(), key);
       const shown = v === undefined ? null : key.startsWith("rpc.") ? redactUrl(v) : v;
       out.line(shown ?? "(not set)");
-      out.result("config", { result: { key, value: shown } });
+      out.result("config", { result: { action: "get", key, value: shown } });
       return 0;
     }
     case "set": {
@@ -72,14 +72,14 @@ export function runConfig(argv: readonly string[]): number {
       validate(key, value);
       const path = saveConfig(setSetting(loadConfig(), key, value));
       out.line(`${key} saved in ${path}`);
-      out.result("config", { result: { key, path } });
+      out.result("config", { result: { action: "set", key, path } });
       return 0;
     }
     case "unset": {
       if (key === undefined) throw new UsageError("gullycore config unset <key>");
       const path = saveConfig(setSetting(loadConfig(), key, null));
       out.line(`${key} removed from ${path}`);
-      out.result("config", { result: { key, path } });
+      out.result("config", { result: { action: "unset", key, path } });
       return 0;
     }
     default:

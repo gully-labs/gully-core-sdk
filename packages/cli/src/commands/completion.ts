@@ -14,8 +14,11 @@ import { CHAIN_LIST_SPEC, CHAIN_STATUS_SPEC, FEES_SPEC, TOKENS_INFO_SPEC, TOKENS
 import { LAUNCH_SPEC } from "./launch.js";
 import { LIQUIDITY_ADD_SPEC, LIQUIDITY_REMOVE_SPEC } from "./liquidity.js";
 import { NEW_FLAGS } from "./new.js";
+import { ORACLE_FEEDS_SPEC, ORACLE_POOL_SPEC, ORACLE_READ_SPEC } from "./oracle.js";
 import { POOL_CREATE_SPEC, POOL_INFO_SPEC, POOL_LIST_SPEC } from "./pool.js";
+import { ROUTER_QUOTE_SPEC, ROUTER_SWAP_SPEC, ROUTER_VENUES_SPEC } from "./router.js";
 import { SITE_SPEC } from "./site.js";
+import { STOCKS_LIST_SPEC, STOCKS_QUOTE_SPEC, STOCKS_SWAP_SPEC, STOCKS_VENUES_SPEC } from "./stocks.js";
 import { AIRDROP_SPEC } from "./airdrop.js";
 import { SWAP_EXEC_SPEC, SWAP_QUOTE_SPEC } from "./swap.js";
 import { LOCK_SPEC, MULTISEND_SPEC, SPLIT_SPEC } from "./utilities.js";
@@ -60,6 +63,9 @@ export function commandTree(): Readonly<Record<string, Node>> {
     pool: group({ list: POOL_LIST_SPEC, info: POOL_INFO_SPEC, create: POOL_CREATE_SPEC }),
     liquidity: group({ add: LIQUIDITY_ADD_SPEC, remove: LIQUIDITY_REMOVE_SPEC }),
     vault: group({ list: VAULT_LIST_SPEC, info: VAULT_INFO_SPEC, pools: VAULT_POOLS_SPEC, create: VAULT_CREATE_SPEC, deposit: VAULT_DEPOSIT_SPEC, withdraw: VAULT_WITHDRAW_SPEC, harvest: VAULT_HARVEST_SPEC, rebalance: VAULT_REBALANCE_SPEC }),
+    router: group({ venues: ROUTER_VENUES_SPEC, quote: ROUTER_QUOTE_SPEC, swap: ROUTER_SWAP_SPEC }),
+    stocks: group({ list: STOCKS_LIST_SPEC, quote: STOCKS_QUOTE_SPEC, venues: STOCKS_VENUES_SPEC, swap: STOCKS_SWAP_SPEC }),
+    oracle: group({ feeds: ORACLE_FEEDS_SPEC, read: ORACLE_READ_SPEC, pool: ORACLE_POOL_SPEC }),
     fees: leaf(specFlags(FEES_SPEC)),
     tokens: group({ list: TOKENS_LIST_SPEC, info: TOKENS_INFO_SPEC }),
     chain: group({ list: CHAIN_LIST_SPEC, status: CHAIN_STATUS_SPEC }),
@@ -135,7 +141,7 @@ Register-ArgumentCompleter -Native -CommandName gullycore -ScriptBlock {
 
 export function runCompletion(argv: readonly string[]): number {
   /* The script goes to stdout alone so it can be piped into a shell: no brand line, no parseCommand. */
-  const shell = argv[0];
+  const shell = argv.find((a) => a !== "--json");
   if (shell === undefined || shell === "--help" || shell === "-h") {
     const cmd = parseCommand([], COMPLETION_SPEC);
     cmd.out.line(`${COMPLETION_SPEC.usage}\n\n${(COMPLETION_SPEC.examples ?? []).join("\n")}`);
