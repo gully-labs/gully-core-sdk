@@ -16,7 +16,7 @@
 
 import { runAirdrop } from "./commands/airdrop.js";
 import { runBitmap } from "./commands/bitmap.js";
-import { runCompletion } from "./commands/completion.js";
+import { commandTree, runCompletion } from "./commands/completion.js";
 import { runConfig } from "./commands/config.js";
 import { runDevnet } from "./commands/devnet.js";
 import { runDoctor } from "./commands/doctor.js";
@@ -232,6 +232,8 @@ export async function runCli(input: readonly string[]): Promise<number> {
     }
   }
 
+  const bare = argv.filter((a) => a !== "--json");
+  const groupAlone = bare.length === 1 && bare[0] !== "config" && bare[0] !== "lock" && Object.keys(commandTree()[bare[0] as string]?.subs ?? {}).length > 0;
   const write = process.stdout.write.bind(process.stdout);
   let captured = "";
   process.stdout.write = ((chunk: string | Uint8Array): boolean => {
@@ -242,7 +244,9 @@ export async function runCli(input: readonly string[]): Promise<number> {
   let code: number;
   let failure: { message: string; hint: string | null } | null = null;
   try {
-    code = await dispatch(argv);
+    /* A group named alone (`gullycore vault --json`) is a usage failure that carries the group's help, as on a terminal. */
+    code = groupAlone ? await dispatch([argv[0] as string, "--help", "--json"]) : await dispatch(argv);
+    if (groupAlone && code === 0) code = EXIT.USAGE;
   } catch (raw) {
     const f = fatal(raw);
     code = f.code;
@@ -272,7 +276,7 @@ export async function runCli(input: readonly string[]): Promise<number> {
   }
   /* Nothing on stdout: the command wrote its screen through its Output, which --json sends to stderr. */
   const screen = text !== "" ? captured : (cur?.out.transcript() ?? "");
-  const askedHelp = argv.includes("--help") || argv.includes("-h") || first === undefined || first === "help";
+  const askedHelp = groupAlone || argv.includes("--help") || argv.includes("-h") || first === undefined || first === "help";
   const body: Record<string, unknown> = {};
   const object = plainObject(text);
   if (object !== null) {

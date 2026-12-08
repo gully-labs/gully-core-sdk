@@ -281,7 +281,7 @@ describe("--safe-batch: commands write the file instead of sending", () => {
     expectRoundTrip(file, 485590, OTHER_SAFE, batch.transactions);
     expect(r.stdout).toContain("the batch runs it right after that step, in the same Safe transaction");
     expect(r.stdout).toContain("The batch runs these steps in order in one Safe transaction");
-    expect(r.stdout).toMatch(/Safe\s+0x5afE3855358E112B5647B952709E6165e1c1eEEe/);
+    expect(r.stdout).toMatch(new RegExp(`Safe\\s+${OTHER_SAFE}`));
     expect(r.stdout).toContain("open the Safe app > Apps > Transaction Builder, load this file, check every line, then sign.");
     expect(r.stdout).not.toContain("cast send");
     expect(rpc.sent).toHaveLength(0);
