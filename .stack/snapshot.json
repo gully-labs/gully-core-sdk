@@ -1,7 +1,7 @@
 {
  "view": "public",
  "schema": 1,
- "registrySha256": "cde762a2a2076cf9efd8755caceeed9652ac9409ca674b0b561e6f56acedb66d",
+ "registrySha256": "5d10ca13d31e7c30cdb21febb9045bc97e544675415ecccb63a416939625cb13",
  "stackCheck": {
   "sha256": "cae708e6157d1bd7b3a9a0535a3d9df341d3dd9ac1f67fe6122cb7f2e1be91be"
  },
@@ -105,6 +105,8 @@
    "bots": [
     {
      "username": "GullyLabsBot",
+     "name": "Gully Labs",
+     "menu": "commands",
      "does": "Holder Map and Gully Security checks, Gully AI answers, the Gully Labs Mini App",
      "docs": "https://gullylabs.xyz/projects",
      "repo": "website"
@@ -138,6 +140,19 @@
   },
   {
    "id": "gully-core",
+   "agentSkill": {
+    "name": "gully-core",
+    "version": "0.1.0",
+    "status": "prepared",
+    "index": "https://docs.gullycore.xyz/.well-known/agent-skills/index.json",
+    "skill": "https://docs.gullycore.xyz/skills/gully-core/SKILL.md",
+    "page": "https://docs.gullycore.xyz/ai-agents/",
+    "install": "npx skills add docs.gullycore.xyz",
+    "github": {
+     "repo": "gully-core-sdk",
+     "added": false
+    }
+   },
    "name": "Gully Core",
    "socials": {
     "x": "https://x.com/gullycore",
@@ -210,6 +225,19 @@
   },
   {
    "id": "gully-chain",
+   "agentSkill": {
+    "name": "gully-chain",
+    "version": "0.1.0",
+    "status": "prepared",
+    "index": "https://docs.gullychain.xyz/.well-known/agent-skills/index.json",
+    "skill": "https://docs.gullychain.xyz/skills/gully-chain/SKILL.md",
+    "page": "https://docs.gullychain.xyz/ai-agents/",
+    "install": "npx skills add docs.gullychain.xyz",
+    "github": {
+     "repo": "gully-mcp",
+     "added": false
+    }
+   },
    "name": "Gully Chain",
    "socials": {
     "x": "https://x.com/Gully_Chain"
@@ -217,17 +245,23 @@
    "bots": [
     {
      "username": "GullyBuyBot",
+     "name": "Gully Buybot",
+     "menu": "commands",
      "does": "buy alerts for any Gully Chain token in your group",
      "docs": "https://docs.gullychain.xyz/community/",
      "addToGroup": true
     },
     {
      "username": "GullyChainBot",
+     "name": "Gully Chain Bot",
+     "menu": "commands",
      "does": "non-custodial trading from Telegram with a capped session key",
      "docs": "https://docs.gullychain.xyz/copy-trading/"
     },
     {
      "username": "GullyQuestBot",
+     "name": "Gully Quests",
+     "menu": "commands",
      "does": "Gully Quests: open quests, verify, badges and points",
      "docs": "https://docs.gullychain.xyz/quests/"
     }
@@ -287,12 +321,16 @@
    "bots": [
     {
      "username": "kre8_bot",
+     "name": "kre8",
+     "menu": "https://testnet.kre8.fun/tg",
      "does": "the one kre8 bot: alerts, launches, rewards, sign in; in groups buy alerts (/setup) and the holder gate (/gate)",
      "docs": "https://docs.kre8.fun/bots/",
      "addToGroup": true
     },
     {
      "username": "kre8buybot",
+     "name": "kre8buy",
+     "menu": "commands",
      "does": "retiring: points groups to @kre8_bot",
      "docs": "https://docs.kre8.fun/bots/",
      "retiring": "2026-12-09"
@@ -328,10 +366,25 @@
   },
   {
    "id": "gully-id",
+   "agentSkill": {
+    "name": "gully-id",
+    "version": "0.1.0",
+    "status": "prepared",
+    "index": "https://gullyid.xyz/.well-known/agent-skills/index.json",
+    "skill": "https://gullyid.xyz/skills/gully-id/SKILL.md",
+    "page": "https://gullyid.xyz/developers/ai-agents",
+    "install": "npx skills add gullyid.xyz",
+    "github": {
+     "repo": "gully-id-sdk",
+     "added": false
+    }
+   },
    "name": "Gully ID",
    "bots": [
     {
      "username": "GullyIDBot",
+     "name": "Gully ID",
+     "menu": "commands",
      "does": "Continue with Telegram sign-in, security and wallet alerts",
      "docs": "https://gullyid.xyz/developers"
     }
@@ -383,6 +436,15 @@
   },
   {
    "id": "gully-pay",
+   "agentSkill": {
+    "name": "gully-pay",
+    "version": "0.1.0",
+    "status": "prepared",
+    "index": "https://gullypay.xyz/docs/.well-known/agent-skills/index.json",
+    "skill": "https://gullypay.xyz/docs/skills/gully-pay/SKILL.md",
+    "page": "https://gullypay.xyz/docs/ai-agents",
+    "install": "npx skills add gullypay.xyz/docs"
+   },
    "name": "Gully Pay",
    "repos": [],
    "hosts": [
@@ -448,10 +510,21 @@
   },
   {
    "id": "swoop",
+   "agentSkill": {
+    "name": "swoop",
+    "version": "0.1.0",
+    "status": "prepared",
+    "index": "https://docs.swoopads.xyz/.well-known/agent-skills/index.json",
+    "skill": "https://docs.swoopads.xyz/skills/swoop/SKILL.md",
+    "page": "https://docs.swoopads.xyz/ai-agents/",
+    "install": "npx skills add docs.swoopads.xyz"
+   },
    "name": "Swoop Ads",
    "bots": [
     {
      "username": "SwoopAdsBot",
+     "name": "Swoop Ads",
+     "menu": "commands",
      "does": "prices, spots, your numbers and opt-in alerts by role; group setup for offers",
      "docs": "https://docs.swoopads.xyz/bot/"
     }
@@ -496,6 +569,15 @@
   },
   {
    "id": "gully-ai",
+   "agentSkill": {
+    "name": "gully-ai",
+    "version": "0.1.0",
+    "status": "prepared",
+    "index": "https://docs.gullyai.xyz/.well-known/agent-skills/index.json",
+    "skill": "https://docs.gullyai.xyz/skills/gully-ai/SKILL.md",
+    "page": "https://docs.gullyai.xyz/ai-agents/",
+    "install": "npx skills add docs.gullyai.xyz"
+   },
    "name": "Gully AI",
    "assistant": "Zayden",
    "repos": [],
@@ -607,6 +689,15 @@
   },
   {
    "id": "cairn",
+   "agentSkill": {
+    "name": "cairn",
+    "version": "0.1.0",
+    "status": "prepared",
+    "index": "https://docs.cairnfeeds.xyz/.well-known/agent-skills/index.json",
+    "skill": "https://docs.cairnfeeds.xyz/skills/cairn/SKILL.md",
+    "page": "https://docs.cairnfeeds.xyz/ai-agents/",
+    "install": "npx skills add docs.cairnfeeds.xyz"
+   },
    "name": "Cairn",
    "repos": [
     "gully-ops",
@@ -636,6 +727,19 @@
   },
   {
    "id": "routerhouse",
+   "agentSkill": {
+    "name": "routerhouse",
+    "version": "0.1.0",
+    "status": "prepared",
+    "index": "https://docs.routerhouse.xyz/.well-known/agent-skills/index.json",
+    "skill": "https://docs.routerhouse.xyz/skills/routerhouse/SKILL.md",
+    "page": "https://docs.routerhouse.xyz/ai-agents/",
+    "install": "npx skills add docs.routerhouse.xyz",
+    "github": {
+     "repo": "routerhouse-sdk",
+     "added": false
+    }
+   },
    "name": "RouterHouse",
    "repos": [
     "gully-ops",
@@ -647,6 +751,17 @@
     },
     {
      "url": "https://api.routerhouse.xyz/healthz"
+    }
+   ],
+   "bots": [
+    {
+     "username": "RouterHouseBot",
+     "name": "RouterHouse",
+     "menu": "commands",
+     "does": "read-only quotes (route, venues compared, router fee, the least you get), chains, status and opt-in account alerts; never signs or holds funds",
+     "docs": "https://docs.routerhouse.xyz/",
+     "pending": "owner creates the bot in BotFather and saves its token on admin.routerhouse.xyz > Bot (owner decision 2026-12-09)",
+     "repo": "gully-ops"
     }
    ],
    "chains": {
@@ -753,6 +868,8 @@
   "gully-labs": [
    {
     "username": "GullyLabsBot",
+    "name": "Gully Labs",
+    "menu": "commands",
     "does": "Holder Map and Gully Security checks, Gully AI answers, the Gully Labs Mini App",
     "docs": "https://gullylabs.xyz/projects",
     "repo": "website"
@@ -761,17 +878,23 @@
   "gully-chain": [
    {
     "username": "GullyBuyBot",
+    "name": "Gully Buybot",
+    "menu": "commands",
     "does": "buy alerts for any Gully Chain token in your group",
     "docs": "https://docs.gullychain.xyz/community/",
     "addToGroup": true
    },
    {
     "username": "GullyChainBot",
+    "name": "Gully Chain Bot",
+    "menu": "commands",
     "does": "non-custodial trading from Telegram with a capped session key",
     "docs": "https://docs.gullychain.xyz/copy-trading/"
    },
    {
     "username": "GullyQuestBot",
+    "name": "Gully Quests",
+    "menu": "commands",
     "does": "Gully Quests: open quests, verify, badges and points",
     "docs": "https://docs.gullychain.xyz/quests/"
    }
@@ -779,12 +902,16 @@
   "kre8": [
    {
     "username": "kre8_bot",
+    "name": "kre8",
+    "menu": "https://testnet.kre8.fun/tg",
     "does": "the one kre8 bot: alerts, launches, rewards, sign in; in groups buy alerts (/setup) and the holder gate (/gate)",
     "docs": "https://docs.kre8.fun/bots/",
     "addToGroup": true
    },
    {
     "username": "kre8buybot",
+    "name": "kre8buy",
+    "menu": "commands",
     "does": "retiring: points groups to @kre8_bot",
     "docs": "https://docs.kre8.fun/bots/",
     "retiring": "2026-12-09"
@@ -793,6 +920,8 @@
   "gully-id": [
    {
     "username": "GullyIDBot",
+    "name": "Gully ID",
+    "menu": "commands",
     "does": "Continue with Telegram sign-in, security and wallet alerts",
     "docs": "https://gullyid.xyz/developers"
    }
@@ -800,8 +929,21 @@
   "swoop": [
    {
     "username": "SwoopAdsBot",
+    "name": "Swoop Ads",
+    "menu": "commands",
     "does": "prices, spots, your numbers and opt-in alerts by role; group setup for offers",
     "docs": "https://docs.swoopads.xyz/bot/"
+   }
+  ],
+  "routerhouse": [
+   {
+    "username": "RouterHouseBot",
+    "name": "RouterHouse",
+    "menu": "commands",
+    "does": "read-only quotes (route, venues compared, router fee, the least you get), chains, status and opt-in account alerts; never signs or holds funds",
+    "docs": "https://docs.routerhouse.xyz/",
+    "pending": "owner creates the bot in BotFather and saves its token on admin.routerhouse.xyz > Bot (owner decision 2026-12-09)",
+    "repo": "gully-ops"
    }
   ]
  },
@@ -1630,7 +1772,7 @@
     "assets/powered-by-cairn-light.svg"
    ],
    "blobs": {
-    "src/cairn-widgets.js": "d45cbd507f2e77ca14bf4bbd2f72513ec67449f5",
+    "src/cairn-widgets.js": "8d27c7998b5aa66c90b1e436913a51198cb7a424",
     "src/data.js": "1aa5a80239f788f2918abf5e1164f14aa8a67c06",
     "src/addresses.js": "695dc761a09fc89ef324295561444092651ac7ae",
     "assets/mark-color-dark.svg": "ce2cce76cecf180db7025cb068f9cd1252ea593e",
@@ -1639,7 +1781,7 @@
     "assets/powered-by-cairn-light.svg": "34714d7fff326e9a100947c23203c5da2dc95b07"
    },
    "sha256": {
-    "src/cairn-widgets.js": "5a3580dc9326903f2058dcf0765cb044578e8710bb14018d3ae1aa950eb15a8e",
+    "src/cairn-widgets.js": "e286b0bab58021f6d58f0503bec0c5bce3b4aa70b155c057fc069f32dc20cd40",
     "src/data.js": "6fd6e79faf3a4c775b0a127a3fbf3502c78483a9af7d2376b014aceddbd2b699",
     "src/addresses.js": "f9af56d2fe74fa202229692753a991b7c4d179266659897d7bc35605550a41ea",
     "assets/mark-color-dark.svg": "6c6b76a3202bcc326c565fc08e64c459c26abb074b8a0411bac54d27f057c5fa",
@@ -2513,23 +2655,25 @@
   ]
  },
  "llms": {
-  "app.gullychain.xyz": "# Gully Chain app\n\n> The Gully Chain app: one Gully ID pass for every app on Gully Chain, with your balance, names, badges and the apps you\n> trust. Gully Chain runs on testnet today (chain ID 485590).\n\nDiscover apps by what you can do on them (create, trade, launch a coin, earn, names), swap, claim a .gully name and follow Gully Season 1. Season 1 pays points and badges only: no token and no money value.\n\n## App\n- [Gully Chain app](https://app.gullychain.xyz/)\n- [Discover](https://app.gullychain.xyz/discover): apps on Gully Chain by use case\n- [Rewards and Season 1](https://app.gullychain.xyz/rewards): quests, points and badges\n\n## More\n- [Gully Chain](https://gullychain.xyz/)\n- [List your app](https://docs.gullychain.xyz/list-your-app/)\n- [Gully ID](https://gullyid.xyz/): the account behind the pass\n\n## Official accounts\n- [Gully Chain on X](https://x.com/Gully_Chain)\n- [@GullyBuyBot](https://t.me/GullyBuyBot): buy alerts for any Gully Chain token in your group\n- [@GullyChainBot](https://t.me/GullyChainBot): non-custodial trading from Telegram with a capped session key\n- [@GullyQuestBot](https://t.me/GullyQuestBot): Gully Quests: open quests, verify, badges and points\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "cairnfeeds.xyz": "# Cairn\n\n> Cairn by Gully Labs: signed price feeds for chains and coins without one. Several signers, one price, and it fails\n> closed when it is not sure.\n\nLive on Kinetiq Elysium (chain 99901) as a beta: HYPE/USD, ETH/USD, BTC/USD, USDC/USD and perp-implied stock feeds. Beta, signers run by Gully Labs. Reading a feed on chain is free; paid extras (custom feeds, on-demand updates, chain-sponsored feeds) open soon.\n\n## Product\n- [Cairn](https://cairnfeeds.xyz/)\n- [Feeds app](https://app.cairnfeeds.xyz/): a page per feed with rounds, signers and freshness\n- [Pricing](https://cairnfeeds.xyz/pricing/)\n\n## Developers\n- [Docs](https://docs.cairnfeeds.xyz/)\n- [Price feeds on Kinetiq Elysium](https://docs.cairnfeeds.xyz/elysium-price-feeds/): addresses and how to read them with viem, Solidity or one HTTP call\n- [API reference](https://docs.cairnfeeds.xyz/api-reference/)\n- [HTTP API](https://cairnfeeds.xyz/api/v1/feeds): read-only JSON: feeds, latest round, history, status\n- [OpenAPI](https://cairnfeeds.xyz/api/openapi.yaml)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "dev.gullychain.xyz": "# Gully Chain developers\n\n> Build on Gully Chain, an Arbitrum Orbit L3 for creators and culture by Gully Labs. The testnet is live: chain ID\n> 485590, gas in ETH. Mainnet (chain 48559) is not live yet.\n\nThis site has a live view of the testnet, a five-step quickstart (network, test ETH, deploy, verify, index), the tools on the chain, RPC keys, deployed contracts, grants and bounties. Bounties and quests pay points and badges, not tokens.\n\n## Start\n- [Developer portal](https://dev.gullychain.xyz/)\n- [Quickstart](https://dev.gullychain.xyz/quickstart/): add the network, get test ETH, deploy, verify, index\n- [Starter kit](https://dev.gullychain.xyz/starter-kit/): Foundry contracts and a Vite, React and viem app\n- [Integrate](https://dev.gullychain.xyz/integrate/): Gully ID sign-in, Gully Pay, RPC and the chain data\n- [Live dashboard](https://dev.gullychain.xyz/dashboard/)\n- [Ecosystem](https://dev.gullychain.xyz/ecosystem/)\n- [Grants](https://dev.gullychain.xyz/grants/)\n- [Bounties](https://dev.gullychain.xyz/bounties/)\n\n## Docs and tools\n- [Gully Chain docs](https://docs.gullychain.xyz/): full docs index at https://docs.gullychain.xyz/llms.txt\n- [Developer hub (OpenAPI)](https://docs.gullychain.xyz/developers/)\n- [Etherscan-compatible API](https://docs.gullychain.xyz/etherscan-compatible-api/)\n- [MCP server](https://docs.gullychain.xyz/mcp-server/): read-only tools for AI agents, source at https://github.com/gully-labs/gully-mcp\n- [Explorer (testnet)](https://testnet.gullyscan.xyz/)\n- [Verify a contract](https://verify.gullychain.xyz/)\n- [Faucet (testnet)](https://faucet.gullychain.xyz/)\n- [Gully RPC](https://gullyrpc.xyz/): one key for RPC and the Gully Chain API\n\n## Official accounts\n- [Gully Chain on X](https://x.com/Gully_Chain)\n- [@GullyBuyBot](https://t.me/GullyBuyBot): buy alerts for any Gully Chain token in your group\n- [@GullyChainBot](https://t.me/GullyChainBot): non-custodial trading from Telegram with a capped session key\n- [@GullyQuestBot](https://t.me/GullyQuestBot): Gully Quests: open quests, verify, badges and points\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "docs.cairnfeeds.xyz": "# Cairn docs\n\n> How to read a Cairn price feed, check its freshness and understand how rounds are signed. Cairn is live on Kinetiq\n> Elysium (chain 99901) as a beta, with signers run by Gully Labs.\n\n## Docs\n- [Cairn docs](https://docs.cairnfeeds.xyz/)\n- [Price feeds on Kinetiq Elysium](https://docs.cairnfeeds.xyz/elysium-price-feeds/): every feed address, viem and Solidity examples\n- [API reference](https://docs.cairnfeeds.xyz/api-reference/)\n- [OpenAPI](https://cairnfeeds.xyz/api/openapi.yaml)\n\n## Product\n- [Cairn](https://cairnfeeds.xyz/)\n- [Feeds app](https://app.cairnfeeds.xyz/)\n- [Pricing](https://cairnfeeds.xyz/pricing/): reading feeds is free\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "docs.gullyai.xyz": "# Gully AI API docs\n\n> How to call the Gully AI API: base URL https://api.gullyai.xyz/v1, model gully-ai, OpenAI SDK for Node and Python,\n> streaming, reasoning, tool calling, credits, x402 pay-per-call, cold starts, Ask Zayden and errors.\n\n## Docs\n- [Gully AI API docs](https://docs.gullyai.xyz/)\n- [Gully AI](https://gullyai.xyz/): ask Zayden in the browser\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "docs.swoopads.xyz": "# Swoop Ads docs\n\n> Documentation for Swoop Ads: how creators earn, how sponsors reach people, how to install the tag and use the API.\n\n## Start\n- [Docs](https://docs.swoopads.xyz/)\n- [For creators](https://docs.swoopads.xyz/start/creators/)\n- [For sponsors](https://docs.swoopads.xyz/start/sponsors/)\n- [Create your first campaign](https://docs.swoopads.xyz/tutorials/create-your-first-campaign/)\n\n## Developers\n- [Install the tag](https://docs.swoopads.xyz/tag/)\n- [SDK](https://docs.swoopads.xyz/sdk/)\n- [Mobile](https://docs.swoopads.xyz/mobile/)\n- [Swoop Check](https://docs.swoopads.xyz/check/)\n- [Plugins](https://docs.swoopads.xyz/plugins/)\n- [API](https://docs.swoopads.xyz/api/)\n\n## Official accounts\n- [@SwoopAdsBot](https://t.me/SwoopAdsBot): prices, spots, your numbers and opt-in alerts by role; group setup for offers\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "gullyai.xyz": "# Gully AI\n\n> Gully AI: ask anything about Gully Chain, Gully Pay, Gully Core and every Gully product. Zayden, the Gully AI\n> assistant made by Gully Labs, answers from the docs and links the page it came from. Free, no sign-in.\n\n## Product\n- [Gully AI](https://gullyai.xyz/)\n- [Pricing](https://gullyai.xyz/pricing)\n\n## Developers\n- [API docs](https://docs.gullyai.xyz/)\n- [MCP server](https://github.com/gully-labs/gully-mcp): read-only MCP tools for the Gully ecosystem\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "gullychain.xyz": "# Gully Chain\n\n> Gully Chain is an Arbitrum Orbit L3 for creators and culture by Gully Labs: passkey accounts, sponsored gas, USDC.e, a\n> fast bridge and the Gully Core launchpad. The testnet is live (chain ID 485590, gas in ETH); mainnet (chain 48559) is\n> not live yet.\n\n## Gully Chain\n- [Gully Chain](https://gullychain.xyz/)\n- [Gully Chain app](https://app.gullychain.xyz/)\n- [Ecosystem](https://gullychain.xyz/ecosystem/): PeddleSwap is the official DEX of Gully Chain\n- [Testnet](https://gullychain.xyz/testnet/): network settings and contracts\n- [Stats](https://gullychain.xyz/stats/)\n- [Price feeds](https://gullychain.xyz/oracle/)\n- [Press](https://gullychain.xyz/press/)\n\n## Build\n- [Docs](https://docs.gullychain.xyz/): full docs index at https://docs.gullychain.xyz/llms.txt\n- [Developers](https://dev.gullychain.xyz/)\n- [Explorer (testnet)](https://testnet.gullyscan.xyz/)\n- [Bridge (testnet)](https://testnet-bridge.gullychain.xyz/)\n- [Faucet (testnet)](https://faucet.gullychain.xyz/)\n\n## Official accounts\n- [Gully Chain on X](https://x.com/Gully_Chain)\n- [@GullyBuyBot](https://t.me/GullyBuyBot): buy alerts for any Gully Chain token in your group\n- [@GullyChainBot](https://t.me/GullyChainBot): non-custodial trading from Telegram with a capped session key\n- [@GullyQuestBot](https://t.me/GullyQuestBot): Gully Quests: open quests, verify, badges and points\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "gullycore.xyz": "# Gully Core\n\n> Gully Core is the launchpad and DEX core for any chain. Launch tokens, run a launchpad, DEX or stock market. Outside\n> builders pay Gully a flat 0.30% of every trade and nothing else.\n\nLive on Anubis, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium; Solana is coming. Built on PancakeSwap Infinity's audited core.\n\n## Product\n- [Gully Core](https://gullycore.xyz/)\n- [App](https://app.gullycore.xyz/)\n- [Manifest](https://gullycore.xyz/manifest.json): chains, contracts and fees in one JSON file\n\n## Developers\n- [Docs](https://docs.gullycore.xyz/): full docs index at https://docs.gullycore.xyz/llms.txt\n- [API reference](https://docs.gullycore.xyz/api/)\n- [SDK](https://docs.gullycore.xyz/sdk/)\n- [CLI](https://docs.gullycore.xyz/cli/)\n\n## Official accounts\n- [Gully Core on X](https://x.com/gullycore)\n- [Gully Core on GitHub](https://github.com/gully-labs/gully-core-sdk)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "gullyid.xyz": "# Gully ID\n\n> Gully ID is one account for kre8, Swoop, Gully Pay, Gully Core and every Gully app: sign in with a passkey, an email\n> code, a browser wallet or Solana, get one wallet address on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium and\n> Ethereum, and recover without a seed phrase.\n\n## Product\n- [Gully ID](https://gullyid.xyz/)\n- [About](https://gullyid.xyz/about)\n- [Security](https://gullyid.xyz/security)\n\n## Developers\n- [Developer docs](https://gullyid.xyz/developers)\n- [Quickstart](https://gullyid.xyz/developers/quickstart)\n- [Sign-in options](https://gullyid.xyz/developers/sign-in-options)\n- [OpenID Connect](https://gullyid.xyz/developers/oidc)\n- [Sign-in SDK](https://gullyid.xyz/developers/sdk)\n- [Wallet SDK](https://gullyid.xyz/developers/wallet-sdk)\n- [Pay with Gully](https://gullyid.xyz/developers/pay-with-gully)\n- [API reference](https://gullyid.xyz/developers/api)\n- [SDK source](https://github.com/gully-labs/gully-id-sdk): MIT\n\n## Official accounts\n- [@GullyIDBot](https://t.me/GullyIDBot): Continue with Telegram sign-in, security and wallet alerts\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "gullymultisig.xyz": "# Gully Multisig\n\n> Gully Multisig is a Safe multisig for teams and treasuries on Kinetiq Elysium, Robinhood Chain and Anubis Network.\n> Several owners, a confirmation threshold, built on Safe.\n\n## Product\n- [Gully Multisig](https://gullymultisig.xyz/)\n- [Open the app](https://gullymultisig.xyz/welcome)\n- [Works with the Gully family](https://gullymultisig.xyz/gully-services)\n- [Transaction Builder](https://gullymultisig.xyz/tx-builder/)\n- [Privacy](https://gullymultisig.xyz/privacy/)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "gullypay.xyz": "# Gully Pay\n\n> Gully Pay: accept USDC and USDT on Base, Ethereum, BNB Chain and Solana, and let AI agents pay your API over x402.\n> Fees from 0.85%, no monthly fee.\n\nPay with Gully lets a buyer pay from a Gully ID wallet on Base, BNB Chain and Robinhood Chain; the buyer pays a small network fee. Payments go straight to the merchant's own wallets.\n\n## Product\n- [Gully Pay](https://gullypay.xyz/)\n- [Checkout](https://gullypay.xyz/checkout)\n- [x402 pay-per-call](https://gullypay.xyz/x402)\n- [Pricing](https://gullypay.xyz/pricing): stablecoins 0.85%, x402 0.85%, no monthly or setup fee\n- [Integrations](https://gullypay.xyz/integrations): WooCommerce, Shopify, Magento, OpenCart, WordPress, Wix\n- [Status](https://gullypay.xyz/status)\n\n## Developers\n- [Developers](https://gullypay.xyz/developers)\n- [Docs](https://gullypay.xyz/docs)\n- [API reference](https://gullypay.xyz/docs/reference)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "gullyrpc.xyz": "# Gully RPC\n\n> Gully RPC: one API key for Gully Chain, Kinetiq Elysium, Anubis, Robinhood, Arbitrum, BNB Chain, Base and Ethereum.\n> Failover between upstreams, live usage per key, a free tier with open sign-up and USD plans through Gully Pay.\n\nThe same key also opens the Gully Chain API (Etherscan-compatible calls and the indexer data). Gully Chain testnet calls are free; mainnet calls count against your plan.\n\n## Product\n- [Gully RPC](https://gullyrpc.xyz/)\n- [Pricing](https://gullyrpc.xyz/pricing/)\n- [Status](https://gullyrpc.xyz/status/)\n- [Dashboard](https://app.gullyrpc.xyz/): sign up, keys and usage\n\n## Developers\n- [Docs](https://gullyrpc.xyz/docs/)\n- [API reference](https://gullyrpc.xyz/docs/api/)\n- [Gully Chain API](https://gullyrpc.xyz/docs/api/chain-api/)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "gullystudio.xyz": "# Gully Studio\n\n> Gully Studio makes 3D games you play with friends in your browser and on your phone: Gully Poker, Blackjack, Spades\n> and the free Gully Arcade. One Gully ID.\n\n## Games\n- [Gully Studio](https://gullystudio.xyz/)\n- [Gully Arcade](https://gullystudio.xyz/arcade/): free games in the browser\n- [Chess](https://gullystudio.xyz/arcade/chess/)\n- [Run](https://gullystudio.xyz/arcade/run/)\n- [Golf](https://gullystudio.xyz/arcade/golf/)\n- [Blocks](https://gullystudio.xyz/arcade/blocks/)\n- [Racer](https://gullystudio.xyz/arcade/racer/)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "kre8.fun": "# kre8\n\n> kre8 is where creators post films, music and Shorts, get tipped, launch a coin and keep the money. Try the app on\n> testnet today. Mainnet is not live yet.\n\n## kre8\n- [kre8](https://kre8.fun/)\n- [kre8 app (testnet)](https://testnet.kre8.fun/)\n- [Docs](https://docs.kre8.fun/)\n- [Terms](https://kre8.fun/terms)\n- [Content policy](https://kre8.fun/content-policy)\n\n## Official accounts\n- [kre8 on X](https://x.com/Kre8DotFun)\n- [kre8 on Instagram](https://www.instagram.com/kre8fun)\n- [kre8 on Facebook](https://www.facebook.com/kre8fun/)\n- [kre8 on Telegram](https://t.me/kre8news)\n- [kre8 on YouTube](https://www.youtube.com/@Kre8fun)\n- [kre8 on Medium](https://medium.com/@kre8)\n- [@kre8_bot](https://t.me/kre8_bot): the one kre8 bot: alerts, launches, rewards, sign in; in groups buy alerts (/setup) and the holder gate (/gate)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "swoopads.xyz": "# Swoop Ads\n\n> Swoop Ads connects sponsors with creators: ad spots, video ads, Swoop Check and a Telegram bot. Ad campaigns are paid\n> in USD; offers and sponsored gas are coming soon.\n\n## Product\n- [Swoop Ads](https://swoopads.xyz/)\n- [Market](https://swoopads.xyz/market/)\n- [Creators](https://swoopads.xyz/creators/)\n- [Spots](https://swoopads.xyz/spots/): every ad spot with a live demo\n- [Pricing](https://swoopads.xyz/pricing/)\n- [Swoop Check](https://swoopads.xyz/check/): a free human check instead of a captcha\n- [App](https://app.swoopads.xyz/)\n\n## Developers\n- [Docs](https://docs.swoopads.xyz/)\n- [Install the tag](https://docs.swoopads.xyz/tag/)\n- [API](https://docs.swoopads.xyz/api/)\n- [Mobile SDKs](https://github.com/gully-labs/swoop-mobile): Android, iOS, React Native, Unity; MIT\n\n## Official accounts\n- [@SwoopAdsBot](https://t.me/SwoopAdsBot): prices, spots, your numbers and opt-in alerts by role; group setup for offers\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "testnet.gullyscan.xyz": "# Gully Explorer (testnet)\n\n> Gully Explorer is the block explorer for Gully Chain Testnet (chain ID 485590): live blocks, decoded transactions,\n> tokens, .gully names and contracts.\n\n## Explorer\n- [Explorer](https://testnet.gullyscan.xyz/)\n- [Blocks](https://testnet.gullyscan.xyz/blocks)\n- [Transactions](https://testnet.gullyscan.xyz/txs)\n- [Tokens](https://testnet.gullyscan.xyz/tokens)\n- [Verified contracts](https://testnet.gullyscan.xyz/contracts)\n- [Stats](https://testnet.gullyscan.xyz/stats)\n\n## Developers\n- [Etherscan-compatible API](https://docs.gullychain.xyz/etherscan-compatible-api/): same calls as Etherscan, with a Gully RPC key\n- [Verify a contract](https://verify.gullychain.xyz/)\n- [Gully Chain docs](https://docs.gullychain.xyz/)\n\n## Official accounts\n- [Gully Chain on X](https://x.com/Gully_Chain)\n- [@GullyBuyBot](https://t.me/GullyBuyBot): buy alerts for any Gully Chain token in your group\n- [@GullyChainBot](https://t.me/GullyChainBot): non-custodial trading from Telegram with a capped session key\n- [@GullyQuestBot](https://t.me/GullyQuestBot): Gully Quests: open quests, verify, badges and points\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n",
-  "testnet.kre8.fun": "# kre8 app (testnet)\n\n> The kre8 app on testnet: watch and listen, post films, music and Shorts, tip creators, launch a coin and join Gully\n> Season 1. Testnet, no real money. Mainnet is not live yet.\n\n## App\n- [kre8 app](https://testnet.kre8.fun/)\n- [Watch](https://testnet.kre8.fun/watch)\n- [Listen](https://testnet.kre8.fun/listen)\n- [Markets](https://testnet.kre8.fun/markets)\n- [Quests](https://testnet.kre8.fun/quests)\n- [Blog](https://testnet.kre8.fun/blog)\n\n## More\n- [kre8](https://kre8.fun/)\n- [Docs](https://docs.kre8.fun/)\n\n## Official accounts\n- [kre8 on X](https://x.com/Kre8DotFun)\n- [kre8 on Instagram](https://www.instagram.com/kre8fun)\n- [kre8 on Facebook](https://www.facebook.com/kre8fun/)\n- [kre8 on Telegram](https://t.me/kre8news)\n- [kre8 on YouTube](https://www.youtube.com/@Kre8fun)\n- [kre8 on Medium](https://medium.com/@kre8)\n- [@kre8_bot](https://t.me/kre8_bot): the one kre8 bot: alerts, launches, rewards, sign in; in groups buy alerts (/setup) and the holder gate (/gate)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n"
+  "app.gullychain.xyz": "# Gully Chain app\n\n> The Gully Chain app: one Gully ID pass for every app on Gully Chain, with your balance, names, badges and the apps you\n> trust. Gully Chain runs on testnet today (chain ID 485590).\n\nDiscover apps by what you can do on them (create, trade, launch a coin, earn, names), swap, claim a .gully name and follow Gully Season 1. Season 1 pays points and badges only: no token and no money value.\n\n## App\n- [Gully Chain app](https://app.gullychain.xyz/)\n- [Discover](https://app.gullychain.xyz/discover): apps on Gully Chain by use case\n- [Rewards and Season 1](https://app.gullychain.xyz/rewards): quests, points and badges\n\n## More\n- [Gully Chain](https://gullychain.xyz/)\n- [List your app](https://docs.gullychain.xyz/list-your-app/)\n- [Gully ID](https://gullyid.xyz/): the account behind the pass\n\n## Official accounts\n- [Gully Chain on X](https://x.com/Gully_Chain)\n- [@GullyBuyBot](https://t.me/GullyBuyBot): buy alerts for any Gully Chain token in your group\n- [@GullyChainBot](https://t.me/GullyChainBot): non-custodial trading from Telegram with a capped session key\n- [@GullyQuestBot](https://t.me/GullyQuestBot): Gully Quests: open quests, verify, badges and points\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "cairnfeeds.xyz": "# Cairn\n\n> Cairn by Gully Labs: signed price feeds for chains and coins without one. Several signers, one price, and it fails\n> closed when it is not sure.\n\nLive on Kinetiq Elysium (chain 99901) as a beta: HYPE/USD, ETH/USD, BTC/USD, USDC/USD and perp-implied stock feeds. Beta, signers run by Gully Labs. Reading a feed on chain is free; paid extras (custom feeds, on-demand updates, chain-sponsored feeds) open soon.\n\n## Use it\n- Every feed with its latest round: `GET https://cairnfeeds.xyz/api/v1/feeds`\n- One feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}`\n- Round history of a feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}/rounds`\n- On chain (Kinetiq Elysium, chain 99901): `latestRoundData() on the feed address, the AggregatorV3 interface`\n\n## Product\n- [Cairn](https://cairnfeeds.xyz/)\n- [Feeds app](https://app.cairnfeeds.xyz/): a page per feed with rounds, signers and freshness\n- [Pricing](https://cairnfeeds.xyz/pricing/)\n\n## Developers\n- [Docs](https://docs.cairnfeeds.xyz/)\n- [Price feeds on Kinetiq Elysium](https://docs.cairnfeeds.xyz/elysium-price-feeds/): addresses and how to read them with viem, Solidity or one HTTP call\n- [API reference](https://docs.cairnfeeds.xyz/api-reference/)\n- [HTTP API](https://cairnfeeds.xyz/api/v1/feeds): read-only JSON: feeds, latest round, history, status\n- [OpenAPI](https://cairnfeeds.xyz/api/openapi.yaml)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "dev.gullychain.xyz": "# Gully Chain developers\n\n> Build on Gully Chain, an Arbitrum Orbit L3 for creators and culture by Gully Labs. The testnet is live: chain ID\n> 485590, gas in ETH. Mainnet (chain 48559) is not live yet.\n\nThis site has a live view of the testnet, a five-step quickstart (network, test ETH, deploy, verify, index), the tools on the chain, RPC keys, deployed contracts, grants and bounties. Bounties and quests pay points and badges, not tokens.\n\nFull text of the docs in one file: https://docs.gullychain.xyz/llms-full.txt\n\n## Use it\n- Testnet RPC (chain ID 485590, gas in ETH): `https://testnet-rpc.gullychain.xyz`\n- Install the SDK: `npm install @gullylabs/chain`\n- Chain data API: `GET https://indexer.gullychain.xyz/stats/chain`\n- MCP server for AI agents (read-only tools, needs Node 20+): `npx -y github:gully-labs/gully-mcp`\n\n## Start\n- [Developer portal](https://dev.gullychain.xyz/)\n- [Quickstart](https://dev.gullychain.xyz/quickstart/): add the network, get test ETH, deploy, verify, index\n- [Starter kit](https://dev.gullychain.xyz/starter-kit/): Foundry contracts and a Vite, React and viem app\n- [Integrate](https://dev.gullychain.xyz/integrate/): Gully ID sign-in, Gully Pay, RPC and the chain data\n- [Live dashboard](https://dev.gullychain.xyz/dashboard/)\n- [Ecosystem](https://dev.gullychain.xyz/ecosystem/)\n- [Grants](https://dev.gullychain.xyz/grants/)\n- [Bounties](https://dev.gullychain.xyz/bounties/)\n\n## Docs and tools\n- [Gully Chain docs](https://docs.gullychain.xyz/): full docs index at https://docs.gullychain.xyz/llms.txt\n- [Developer hub (OpenAPI)](https://docs.gullychain.xyz/developers/)\n- [Etherscan-compatible API](https://docs.gullychain.xyz/etherscan-compatible-api/)\n- [MCP server](https://docs.gullychain.xyz/mcp-server/): read-only tools for AI agents, source at https://github.com/gully-labs/gully-mcp\n- [Explorer (testnet)](https://testnet.gullyscan.xyz/)\n- [Verify a contract](https://verify.gullychain.xyz/)\n- [Faucet (testnet)](https://faucet.gullychain.xyz/)\n- [Gully RPC](https://gullyrpc.xyz/): one key for RPC and the Gully Chain API\n\n## Official accounts\n- [Gully Chain on X](https://x.com/Gully_Chain)\n- [@GullyBuyBot](https://t.me/GullyBuyBot): buy alerts for any Gully Chain token in your group\n- [@GullyChainBot](https://t.me/GullyChainBot): non-custodial trading from Telegram with a capped session key\n- [@GullyQuestBot](https://t.me/GullyQuestBot): Gully Quests: open quests, verify, badges and points\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "docs.cairnfeeds.xyz": "# Cairn docs\n\n> How to read a Cairn price feed, check its freshness and understand how rounds are signed. Cairn is live on Kinetiq\n> Elysium (chain 99901) as a beta, with signers run by Gully Labs.\n\n## Use it\n- Every feed with its latest round: `GET https://cairnfeeds.xyz/api/v1/feeds`\n- One feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}`\n- Round history of a feed: `GET https://cairnfeeds.xyz/api/v1/feeds/{slug}/rounds`\n- On chain (Kinetiq Elysium, chain 99901): `latestRoundData() on the feed address, the AggregatorV3 interface`\n\n## Docs\n- [Cairn docs](https://docs.cairnfeeds.xyz/)\n- [Price feeds on Kinetiq Elysium](https://docs.cairnfeeds.xyz/elysium-price-feeds/): every feed address, viem and Solidity examples\n- [API reference](https://docs.cairnfeeds.xyz/api-reference/)\n- [OpenAPI](https://cairnfeeds.xyz/api/openapi.yaml)\n\n## Product\n- [Cairn](https://cairnfeeds.xyz/)\n- [Feeds app](https://app.cairnfeeds.xyz/)\n- [Pricing](https://cairnfeeds.xyz/pricing/): reading feeds is free\n\n## AI agents\n- [For AI agents](https://docs.cairnfeeds.xyz/ai-agents/): agent skill, CLI and MCP lines for Cairn\n- [Agent skill: cairn](https://docs.cairnfeeds.xyz/skills/cairn/SKILL.md): Read Cairn price feeds (crypto and perp-implied stock feeds on Kinetiq Elysium) on chain or over the Cairn HTTP API, with correct staleness handling.\n- [Agent skills index](https://docs.cairnfeeds.xyz/.well-known/agent-skills/index.json): install with `npx skills add docs.cairnfeeds.xyz`\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "docs.gullyai.xyz": "# Gully AI API docs\n\n> How to call the Gully AI API: base URL https://api.gullyai.xyz/v1, model gully-ai, OpenAI SDK for Node and Python,\n> streaming, reasoning, tool calling, credits, x402 pay-per-call, cold starts, Ask Zayden and errors.\n\n## Use it\n- API base URL (OpenAI-compatible, model gully-ai): `https://api.gullyai.xyz/v1`\n- MCP server for AI agents (read-only tools, needs Node 20+): `npx -y github:gully-labs/gully-mcp`\n\n## Docs\n- [Gully AI API docs](https://docs.gullyai.xyz/)\n- [Gully AI](https://gullyai.xyz/): ask Zayden in the browser\n- [OpenAPI](https://docs.gullychain.xyz/developers/specs/gully-ai.json)\n\n## AI agents\n- [For AI agents](https://docs.gullyai.xyz/ai-agents/): agent skill, CLI and MCP lines for Gully AI\n- [Agent skill: gully-ai](https://docs.gullyai.xyz/skills/gully-ai/SKILL.md): Ask Zayden, the Gully AI assistant, questions about any Gully product's docs through the public docs API (api.gullyai.xyz/v1/ask) and get cited doc sections back.\n- [Agent skills index](https://docs.gullyai.xyz/.well-known/agent-skills/index.json): install with `npx skills add docs.gullyai.xyz`\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "docs.routerhouse.xyz": "# RouterHouse docs\n\n> How to use the RouterHouse Order API: quote a swap with every venue compared, build the order, let the user's own\n> wallet sign it, and follow its status. One API for Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Anubis and\n> Solana.\n\n## Use it\n- Chains and venues: `GET https://api.routerhouse.xyz/v1/chains`\n- Quote with every venue compared: `GET https://api.routerhouse.xyz/v1/quote?chainId=&inputToken=&outputToken=&amount=`\n- Build the order to sign: `GET https://api.routerhouse.xyz/v1/order?chainId=&inputToken=&outputToken=&amount=`\n- Order status: `GET https://api.routerhouse.xyz/v1/status/{tx}?chainId=`\n- MCP server for AI agents (router_quote, router_build_order; never signs; needs Node 20+): `npx -y github:gully-labs/gully-mcp`\n\n## Docs\n- [Quickstart](https://docs.routerhouse.xyz/)\n- [Quote](https://docs.routerhouse.xyz/quote/)\n- [Order](https://docs.routerhouse.xyz/order/)\n- [Chains](https://docs.routerhouse.xyz/chains/)\n- [Fees](https://docs.routerhouse.xyz/fees/)\n- [Limits](https://docs.routerhouse.xyz/limits/)\n- [SDKs](https://docs.routerhouse.xyz/sdks/)\n- [API reference](https://docs.routerhouse.xyz/api-reference/)\n- [OpenAPI](https://api.routerhouse.xyz/openapi.json)\n\n## Product\n- [RouterHouse](https://routerhouse.xyz/)\n- [App](https://app.routerhouse.xyz/)\n- [Status](https://status.routerhouse.xyz/)\n\n## Official accounts\n- [@RouterHouseBot](https://t.me/RouterHouseBot): read-only quotes (route, venues compared, router fee, the least you get), chains, status and opt-in account alerts; never signs or holds funds\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "docs.swoopads.xyz": "# Swoop Ads docs\n\n> Documentation for Swoop Ads: how creators earn, how sponsors reach people, how to install the tag and use the API.\n\n## Use it\n- Ad tag (one script line; pinned build and SRI hash on the Install the tag page): `https://swoopads.xyz/t.js`\n- Swoop Check widget: `https://swoopads.xyz/c.js`\n\n## Start\n- [Docs](https://docs.swoopads.xyz/)\n- [For creators](https://docs.swoopads.xyz/start/creators/)\n- [For sponsors](https://docs.swoopads.xyz/start/sponsors/)\n- [Create your first campaign](https://docs.swoopads.xyz/tutorials/create-your-first-campaign/)\n\n## Developers\n- [Install the tag](https://docs.swoopads.xyz/tag/)\n- [SDK](https://docs.swoopads.xyz/sdk/)\n- [Mobile](https://docs.swoopads.xyz/mobile/)\n- [Swoop Check](https://docs.swoopads.xyz/check/)\n- [Plugins](https://docs.swoopads.xyz/plugins/)\n- [API](https://docs.swoopads.xyz/api/)\n- [OpenAPI](https://docs.swoopads.xyz/openapi.json)\n\n## Official accounts\n- [@SwoopAdsBot](https://t.me/SwoopAdsBot): prices, spots, your numbers and opt-in alerts by role; group setup for offers\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "gullyai.xyz": "# Gully AI\n\n> Gully AI: ask anything about Gully Chain, Gully Pay, Gully Core and every Gully product. Zayden, the Gully AI\n> assistant made by Gully Labs, answers from the docs and links the page it came from. Free, no sign-in.\n\n## Use it\n- MCP server for AI agents (read-only tools, needs Node 20+): `npx -y github:gully-labs/gully-mcp`\n\n## Product\n- [Gully AI](https://gullyai.xyz/)\n- [Pricing](https://gullyai.xyz/pricing)\n\n## Developers\n- [API docs](https://docs.gullyai.xyz/)\n- [MCP server](https://github.com/gully-labs/gully-mcp): read-only MCP tools for the Gully ecosystem\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "gullychain.xyz": "# Gully Chain\n\n> Gully Chain is an Arbitrum Orbit L3 for creators and culture by Gully Labs: passkey accounts, sponsored gas, USDC.e, a\n> fast bridge and the Gully Core launchpad. The testnet is live (chain ID 485590, gas in ETH); mainnet (chain 48559) is\n> not live yet.\n\nFull text of the docs in one file: https://docs.gullychain.xyz/llms-full.txt\n\n## Use it\n- Testnet RPC (chain ID 485590, gas in ETH): `https://testnet-rpc.gullychain.xyz`\n- Install the SDK: `npm install @gullylabs/chain`\n- Chain data API: `GET https://indexer.gullychain.xyz/stats/chain`\n- MCP server for AI agents (read-only tools, needs Node 20+): `npx -y github:gully-labs/gully-mcp`\n\n## Gully Chain\n- [Gully Chain](https://gullychain.xyz/)\n- [Gully Chain app](https://app.gullychain.xyz/)\n- [Ecosystem](https://gullychain.xyz/ecosystem/): PeddleSwap is the official DEX of Gully Chain\n- [Testnet](https://gullychain.xyz/testnet/): network settings and contracts\n- [Stats](https://gullychain.xyz/stats/)\n- [Price feeds](https://gullychain.xyz/oracle/)\n- [Press](https://gullychain.xyz/press/)\n\n## Build\n- [Docs](https://docs.gullychain.xyz/): full docs index at https://docs.gullychain.xyz/llms.txt\n- [Developers](https://dev.gullychain.xyz/)\n- [Explorer (testnet)](https://testnet.gullyscan.xyz/)\n- [Bridge (testnet)](https://testnet-bridge.gullychain.xyz/)\n- [Faucet (testnet)](https://faucet.gullychain.xyz/)\n\n## Official accounts\n- [Gully Chain on X](https://x.com/Gully_Chain)\n- [@GullyBuyBot](https://t.me/GullyBuyBot): buy alerts for any Gully Chain token in your group\n- [@GullyChainBot](https://t.me/GullyChainBot): non-custodial trading from Telegram with a capped session key\n- [@GullyQuestBot](https://t.me/GullyQuestBot): Gully Quests: open quests, verify, badges and points\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "gullycore.xyz": "# Gully Core\n\n> Gully Core is the launchpad and DEX core for any chain. Launch tokens, run a launchpad, DEX or stock market. Outside\n> builders pay Gully a flat 0.30% of every trade and nothing else.\n\nLive on Anubis, Robinhood Chain, Base, BNB Chain and Kinetiq Elysium; Solana is coming. Built on PancakeSwap Infinity's audited core.\n\n## Use it\n- Install the SDK: `npm install @gullylabs/core-sdk`\n- Run the CLI: `npx @gullylabs/core-cli --help`\n- Start an app from the template: `npx @gullylabs/create-core-app my-app`\n- Chains, contracts and fees as JSON: `GET https://gullycore.xyz/manifest.json`\n- Swap quote (chainId 8453, 56, 4663, 99901 or 6714): `GET https://app.gullycore.xyz/v1/chains/{chainId}/quote?tokenIn=&tokenOut=&amount=`\n- MCP server for AI agents (read-only tools, needs Node 20+): `npx -y github:gully-labs/gully-mcp`\n\n## Product\n- [Gully Core](https://gullycore.xyz/)\n- [App](https://app.gullycore.xyz/)\n- [Manifest](https://gullycore.xyz/manifest.json): chains, contracts and fees in one JSON file\n\n## Developers\n- [Docs](https://docs.gullycore.xyz/): full docs index at https://docs.gullycore.xyz/llms.txt\n- [API reference](https://docs.gullycore.xyz/api/)\n- [SDK](https://docs.gullycore.xyz/sdk/)\n- [CLI](https://docs.gullycore.xyz/cli/)\n- [OpenAPI](https://docs.gullychain.xyz/developers/specs/gully-core.json)\n\n## Official accounts\n- [Gully Core on X](https://x.com/gullycore)\n- [Gully Core on GitHub](https://github.com/gully-labs/gully-core-sdk)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "gullyid.xyz": "# Gully ID\n\n> Gully ID is one account for kre8, Swoop, Gully Pay, Gully Core and every Gully app: sign in with a passkey, an email\n> code, a browser wallet or Solana, get one wallet address on Base, BNB Chain, Robinhood Chain, Kinetiq Elysium and\n> Ethereum, and recover without a seed phrase.\n\n## Use it\n- Install the SDK: `npm install @gullylabs/id`\n- Hosted sign-in SDK (pin a version with SRI from the Sign-in SDK page): `https://gullyid.xyz/sdk/v1.js`\n- OpenID Connect discovery: `GET https://gullyid.xyz/.well-known/openid-configuration`\n- Sign-in options that are on today: `GET https://gullyid.xyz/v1/auth/methods`\n\n## Product\n- [Gully ID](https://gullyid.xyz/)\n- [About](https://gullyid.xyz/about)\n- [Security](https://gullyid.xyz/security)\n\n## Developers\n- [Developer docs](https://gullyid.xyz/developers)\n- [Quickstart](https://gullyid.xyz/developers/quickstart)\n- [Sign-in options](https://gullyid.xyz/developers/sign-in-options)\n- [OpenID Connect](https://gullyid.xyz/developers/oidc)\n- [Sign-in SDK](https://gullyid.xyz/developers/sdk)\n- [Wallet SDK](https://gullyid.xyz/developers/wallet-sdk)\n- [Pay with Gully](https://gullyid.xyz/developers/pay-with-gully)\n- [API reference](https://gullyid.xyz/developers/api)\n- [SDK source](https://github.com/gully-labs/gully-id-sdk): MIT\n- [OpenAPI](https://docs.gullychain.xyz/developers/specs/gully-id.json)\n\n## Official accounts\n- [@GullyIDBot](https://t.me/GullyIDBot): Continue with Telegram sign-in, security and wallet alerts\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "gullymultisig.xyz": "# Gully Multisig\n\n> Gully Multisig is a Safe multisig for teams and treasuries on Kinetiq Elysium, Robinhood Chain and Anubis Network.\n> Several owners, a confirmation threshold, built on Safe.\n\n## Product\n- [Gully Multisig](https://gullymultisig.xyz/)\n- [Open the app](https://gullymultisig.xyz/welcome)\n- [Works with the Gully family](https://gullymultisig.xyz/gully-services)\n- [Transaction Builder](https://gullymultisig.xyz/tx-builder/)\n- [Privacy](https://gullymultisig.xyz/privacy/)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "gullypay.xyz": "# Gully Pay\n\n> Gully Pay: accept USDC and USDT on Base, Ethereum, BNB Chain and Solana, and let AI agents pay your API over x402.\n> Fees from 0.85%, no monthly fee.\n\nPay with Gully lets a buyer pay from a Gully ID wallet on Base, BNB Chain and Robinhood Chain; the buyer pays a small network fee. Payments go straight to the merchant's own wallets.\n\n## Use it\n- Install the SDK: `npm install @gullylabs/pay`\n\n## Product\n- [Gully Pay](https://gullypay.xyz/)\n- [Checkout](https://gullypay.xyz/checkout)\n- [x402 pay-per-call](https://gullypay.xyz/x402)\n- [Pricing](https://gullypay.xyz/pricing): stablecoins 0.85%, x402 0.85%, no monthly or setup fee\n- [Integrations](https://gullypay.xyz/integrations): WooCommerce, Shopify, Magento, OpenCart, WordPress, Wix\n- [Status](https://gullypay.xyz/status)\n\n## Developers\n- [Developers](https://gullypay.xyz/developers)\n- [Docs](https://gullypay.xyz/docs)\n- [API reference](https://gullypay.xyz/docs/reference)\n- [OpenAPI](https://docs.gullychain.xyz/developers/specs/gully-pay.json)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "gullyrpc.xyz": "# Gully RPC\n\n> Gully RPC: one API key for Gully Chain, Kinetiq Elysium, Anubis, Robinhood, Arbitrum, BNB Chain, Base and Ethereum.\n> Failover between upstreams, live usage per key, a free tier with open sign-up and USD plans through Gully Pay.\n\nThe same key also opens the Gully Chain API (Etherscan-compatible calls and the indexer data). Gully Chain testnet calls are free; mainnet calls count against your plan.\n\n## Use it\n- RPC with your key: `POST https://rpc.gullyrpc.xyz/{project}/evm/{chainId}`\n- Gully Chain API (Etherscan-compatible): `GET https://api.gullyrpc.xyz/api?module=proxy&action=eth_blockNumber&apikey={key}`\n- MCP server for AI agents (read-only tools, needs Node 20+): `npx -y github:gully-labs/gully-mcp`\n\n## Product\n- [Gully RPC](https://gullyrpc.xyz/)\n- [Pricing](https://gullyrpc.xyz/pricing/)\n- [Status](https://gullyrpc.xyz/status/)\n- [Dashboard](https://app.gullyrpc.xyz/): sign up, keys and usage\n\n## Developers\n- [Docs](https://gullyrpc.xyz/docs/)\n- [API reference](https://gullyrpc.xyz/docs/api/)\n- [Gully Chain API](https://gullyrpc.xyz/docs/api/chain-api/)\n- [OpenAPI](https://docs.gullychain.xyz/developers/specs/gully-rpc.json)\n- [OpenAPI (Gully Chain API)](https://docs.gullychain.xyz/developers/specs/gully-chain-api.json)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "gullystudio.xyz": "# Gully Studio\n\n> Gully Studio makes 3D games you play with friends in your browser and on your phone: Gully Poker, Blackjack, Spades\n> and the free Gully Arcade. One Gully ID.\n\n## Games\n- [Gully Studio](https://gullystudio.xyz/)\n- [Gully Arcade](https://gullystudio.xyz/arcade/): free games in the browser\n- [Chess](https://gullystudio.xyz/arcade/chess/)\n- [Run](https://gullystudio.xyz/arcade/run/)\n- [Golf](https://gullystudio.xyz/arcade/golf/)\n- [Blocks](https://gullystudio.xyz/arcade/blocks/)\n- [Racer](https://gullystudio.xyz/arcade/racer/)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "kre8.fun": "# kre8\n\n> kre8 is where creators post films, music and Shorts, get tipped, launch a coin and keep the money. Try the app on\n> testnet today. Mainnet is not live yet.\n\n## Use it\n- Embed kre8 content in your site: `npm install @gullylabs/kre8-embed`\n\n## kre8\n- [kre8](https://kre8.fun/)\n- [kre8 app (testnet)](https://testnet.kre8.fun/)\n- [Docs](https://docs.kre8.fun/)\n- [Terms](https://kre8.fun/terms)\n- [Content policy](https://kre8.fun/content-policy)\n\n## Official accounts\n- [kre8 on X](https://x.com/Kre8DotFun)\n- [kre8 on Instagram](https://www.instagram.com/kre8fun)\n- [kre8 on Facebook](https://www.facebook.com/kre8fun/)\n- [kre8 on Telegram](https://t.me/kre8news)\n- [kre8 on YouTube](https://www.youtube.com/@Kre8fun)\n- [kre8 on Medium](https://medium.com/@kre8)\n- [@kre8_bot](https://t.me/kre8_bot): the one kre8 bot: alerts, launches, rewards, sign in; in groups buy alerts (/setup) and the holder gate (/gate)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "routerhouse.xyz": "# RouterHouse by Gully Core\n\n> RouterHouse by Gully Core is a swap aggregator and router API. It compares venues on each chain, splits an order where\n> a split gives more, and hands back one order for the user's own wallet to sign. Live on Base, BNB Chain, Robinhood\n> Chain, Kinetiq Elysium, Anubis and Solana. Integration is free. Router fee: 0% on Gully Core pools, 0.15% on fills at\n> other venues.\n\n## Use it\n- Chains and venues: `GET https://api.routerhouse.xyz/v1/chains`\n- Quote with every venue compared: `GET https://api.routerhouse.xyz/v1/quote?chainId=&inputToken=&outputToken=&amount=`\n- Build the order to sign: `GET https://api.routerhouse.xyz/v1/order?chainId=&inputToken=&outputToken=&amount=`\n- Order status: `GET https://api.routerhouse.xyz/v1/status/{tx}?chainId=`\n- MCP server for AI agents (router_quote, router_build_order; never signs; needs Node 20+): `npx -y github:gully-labs/gully-mcp`\n\n## Product\n- [RouterHouse](https://routerhouse.xyz/): what it is, where it routes, fees\n- [App](https://app.routerhouse.xyz/): swap and see every venue compared\n- [Stocks](https://app.routerhouse.xyz/stocks/): quotes only\n\n## Developers\n- [Docs](https://docs.routerhouse.xyz/): quote and build a swap in two calls\n- [API reference](https://docs.routerhouse.xyz/api-reference/)\n- [OpenAPI](https://api.routerhouse.xyz/openapi.json)\n- [SDKs](https://docs.routerhouse.xyz/sdks/)\n- [SDK and swap widget source](https://github.com/gully-labs/routerhouse-sdk): MIT\n- [Status](https://status.routerhouse.xyz/)\n\n## Official accounts\n- [@RouterHouseBot](https://t.me/RouterHouseBot): read-only quotes (route, venues compared, router fee, the least you get), chains, status and opt-in account alerts; never signs or holds funds\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "swoopads.xyz": "# Swoop Ads\n\n> Swoop Ads connects sponsors with creators: ad spots, video ads, Swoop Check and a Telegram bot. Ad campaigns are paid\n> in USD; offers and sponsored gas are coming soon.\n\n## Use it\n- Ad tag (one script line; pinned build and SRI hash on the Install the tag page): `https://swoopads.xyz/t.js`\n- Swoop Check widget: `https://swoopads.xyz/c.js`\n\n## Product\n- [Swoop Ads](https://swoopads.xyz/)\n- [Market](https://swoopads.xyz/market/)\n- [Creators](https://swoopads.xyz/creators/)\n- [Spots](https://swoopads.xyz/spots/): every ad spot with a live demo\n- [Pricing](https://swoopads.xyz/pricing/)\n- [Swoop Check](https://swoopads.xyz/check/): a free human check instead of a captcha\n- [App](https://app.swoopads.xyz/)\n\n## Developers\n- [Docs](https://docs.swoopads.xyz/)\n- [Install the tag](https://docs.swoopads.xyz/tag/)\n- [API](https://docs.swoopads.xyz/api/)\n- [Mobile SDKs](https://github.com/gully-labs/swoop-mobile): Android, iOS, React Native, Unity; MIT\n- [OpenAPI](https://docs.swoopads.xyz/openapi.json)\n\n## Official accounts\n- [@SwoopAdsBot](https://t.me/SwoopAdsBot): prices, spots, your numbers and opt-in alerts by role; group setup for offers\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "testnet.gullyscan.xyz": "# Gully Explorer (testnet)\n\n> Gully Explorer is the block explorer for Gully Chain Testnet (chain ID 485590): live blocks, decoded transactions,\n> tokens, .gully names and contracts.\n\n## Explorer\n- [Explorer](https://testnet.gullyscan.xyz/)\n- [Blocks](https://testnet.gullyscan.xyz/blocks)\n- [Transactions](https://testnet.gullyscan.xyz/txs)\n- [Tokens](https://testnet.gullyscan.xyz/tokens)\n- [Verified contracts](https://testnet.gullyscan.xyz/contracts)\n- [Stats](https://testnet.gullyscan.xyz/stats)\n\n## Developers\n- [Etherscan-compatible API](https://docs.gullychain.xyz/etherscan-compatible-api/): same calls as Etherscan, with a Gully RPC key\n- [Verify a contract](https://verify.gullychain.xyz/)\n- [Gully Chain docs](https://docs.gullychain.xyz/)\n\n## Official accounts\n- [Gully Chain on X](https://x.com/Gully_Chain)\n- [@GullyBuyBot](https://t.me/GullyBuyBot): buy alerts for any Gully Chain token in your group\n- [@GullyChainBot](https://t.me/GullyChainBot): non-custodial trading from Telegram with a capped session key\n- [@GullyQuestBot](https://t.me/GullyQuestBot): Gully Quests: open quests, verify, badges and points\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n",
+  "testnet.kre8.fun": "# kre8 app (testnet)\n\n> The kre8 app on testnet: watch and listen, post films, music and Shorts, tip creators, launch a coin and join Gully\n> Season 1. Testnet, no real money. Mainnet is not live yet.\n\n## App\n- [kre8 app](https://testnet.kre8.fun/)\n- [Watch](https://testnet.kre8.fun/watch)\n- [Listen](https://testnet.kre8.fun/listen)\n- [Markets](https://testnet.kre8.fun/markets)\n- [Quests](https://testnet.kre8.fun/quests)\n- [Blog](https://testnet.kre8.fun/blog)\n\n## More\n- [kre8](https://kre8.fun/)\n- [Docs](https://docs.kre8.fun/)\n\n## Official accounts\n- [kre8 on X](https://x.com/Kre8DotFun)\n- [kre8 on Instagram](https://www.instagram.com/kre8fun)\n- [kre8 on Facebook](https://www.facebook.com/kre8fun/)\n- [kre8 on Telegram](https://t.me/kre8news)\n- [kre8 on YouTube](https://www.youtube.com/@Kre8fun)\n- [kre8 on Medium](https://medium.com/@kre8)\n- [@kre8_bot](https://t.me/kre8_bot): the one kre8 bot: alerts, launches, rewards, sign in; in groups buy alerts (/setup) and the holder gate (/gate)\n\n## Gully Labs\n- [Gully Labs](https://gullylabs.xyz/): the company behind every Gully product\n- [Gully Labs on X](https://x.com/Gully_Labs)\n- [Gully Labs on GitHub](https://github.com/gully-labs): public SDKs and tools\n- Contact: team@gullylabs.xyz\n"
  }
 }
